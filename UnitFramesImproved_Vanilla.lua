@@ -344,9 +344,9 @@ function UnitFramesImproved_UpdateResourceBar()
 		else
 			PlayerFrameHealthBar:SetHeight(29 + manaHeight);
 		end
-		-- 2px past the slot on each side, to cover the art's inner indent
-		PlayerFrameHealthBar:SetWidth(123);
-		PlayerFrameHealthBar:SetPoint("TOPLEFT", 104, -22);
+		-- 3px past the slot on each side, to cover the art's inner indent
+		PlayerFrameHealthBar:SetWidth(125);
+		PlayerFrameHealthBar:SetPoint("TOPLEFT", 103, -22);
 	else
 		PlayerFrameManaBar:SetScript('OnShow', nil)
 		PlayerFrameManaBar:Show();

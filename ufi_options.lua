@@ -261,180 +261,131 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 	end)
 	UIDropDownMenu_SetWidth(90, menu.powerformat)
 	----------------------------------------------------
-	-- Name Text X Slider
-	menu.nametextX = CreateFrame('Slider', 'ufi_optionsnametextX', menu, 'OptionsSliderTemplate')
-    menu.nametextX:SetWidth(200)
-	menu.nametextX:SetHeight(16)
-    menu.nametextX:SetPoint('TOP', menu, 0, -245)
-    menu.nametextX:SetMinMaxValues(-40, 40)
-    menu.nametextX:SetValue(0)
-    menu.nametextX:SetValueStep(1)
-    menu.nametextX:SetScript('OnValueChanged', function()
+	-- Sliders, each paired with an edit box for typing an exact value.
+	-- Grouped name / health / resource, each as X, Y, size.
+	menu.sliders = {}
 
-        UnitFramesImprovedConfig.NameTextX = menu.nametextX:GetValue();
-		UnitFramesImproved_UpdateNamePos();
-    end)
+	local function ufi_AddSlider(id, label, minv, maxv, setter)
+		local prev = menu.sliders[table.getn(menu.sliders)]
 
-    _G[menu.nametextX:GetName()..'Low']:SetText''
-    _G[menu.nametextX:GetName()..'High']:SetText''
-    _G[menu.nametextX:GetName()..'Text']:SetText'Name position X'
-	-----------------------------------------------------
-	-- Name Text Y Slider
-	menu.nametextY = CreateFrame('Slider', 'ufi_optionsnametextY', menu, 'OptionsSliderTemplate')
-    menu.nametextY:SetWidth(200) 
-	menu.nametextY:SetHeight(16)
-    --menu.nametextY:SetPoint('TOP', menu.nametextX, 0, -210)
-	menu.nametextY:SetPoint('TOP', menu.nametextX, 0, -30)
-    menu.nametextY:SetMinMaxValues(-40, 40)
-    menu.nametextY:SetValue(0)
-    menu.nametextY:SetValueStep(1)
-    menu.nametextY:SetScript('OnValueChanged', function()
-
-        UnitFramesImprovedConfig.NameTextY = menu.nametextY:GetValue();
-		UnitFramesImproved_UpdateNamePos();
-    end)
-
-    _G[menu.nametextY:GetName()..'Low']:SetText''
-    _G[menu.nametextY:GetName()..'High']:SetText''
-    _G[menu.nametextY:GetName()..'Text']:SetText'Name position Y'
-	-----------------------------------------------------------
-	-- Name Font Size Slider
-	menu.nametextfontsize = CreateFrame('Slider', 'ufi_optionsnametextfontsize', menu, 'OptionsSliderTemplate')
-    menu.nametextfontsize:SetWidth(200) 
-	menu.nametextfontsize:SetHeight(16)
-    menu.nametextfontsize:SetPoint('TOP', menu.nametextY, 0, -30)
-    menu.nametextfontsize:SetMinMaxValues(7, 20)
-    menu.nametextfontsize:SetValue(10)
-    menu.nametextfontsize:SetValueStep(1)
-    menu.nametextfontsize:SetScript('OnValueChanged', function()
-
-        UnitFramesImprovedConfig.NameTextFontSize = menu.nametextfontsize:GetValue();
-
-		if UnitFramesImprovedConfig.NameOutline == 1 then
-		--if (GetCVar("ufiNameOutline") == "1") then
-			PlayerName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize, "OUTLINE");
-			TargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize, "OUTLINE");
-			TargetofTargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1, 'OUTLINE');
-			PetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1, "OUTLINE");
+		local s = CreateFrame('Slider', 'ufi_options'..id, menu, 'OptionsSliderTemplate')
+		s:SetWidth(180)
+		s:SetHeight(16)
+		if prev then
+			s:SetPoint('TOP', prev, 'TOP', 0, -30)
 		else
-			PlayerName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize);
-			TargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize);
-			TargetofTargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1);
-			PetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1);
+			s:SetPoint('TOP', menu, -18, -245)
 		end
-    end)
+		s:SetMinMaxValues(minv, maxv)
+		s:SetValueStep(1)
+		s:SetValue(minv)
+		_G[s:GetName()..'Low']:SetText''
+		_G[s:GetName()..'High']:SetText''
+		_G[s:GetName()..'Text']:SetText(label)
 
-    _G[menu.nametextfontsize:GetName()..'Low']:SetText''
-    _G[menu.nametextfontsize:GetName()..'High']:SetText''
-    _G[menu.nametextfontsize:GetName()..'Text']:SetText'Name Font Size'
-	-----------------------------------------------------------
-	-- HP Font Size Slider
-	menu.hpfontsize = CreateFrame('Slider', 'ufi_optionshpfontsize', menu, 'OptionsSliderTemplate')
-    menu.hpfontsize:SetWidth(200)
-	menu.hpfontsize:SetHeight(16)
-    menu.hpfontsize:SetPoint('TOP', menu.nametextfontsize, 0, -30)
-    menu.hpfontsize:SetMinMaxValues(7, 20)
-    menu.hpfontsize:SetValue(10)
-    menu.hpfontsize:SetValueStep(1)
-    menu.hpfontsize:SetScript('OnValueChanged', function()
+		local box = CreateFrame('EditBox', 'ufi_options'..id..'Box', menu, 'InputBoxTemplate')
+		box:SetWidth(36)
+		box:SetHeight(18)
+		box:SetPoint('LEFT', s, 'RIGHT', 14, 0)
+		box:SetFont(STANDARD_TEXT_FONT, 10)
+		box:SetAutoFocus(false)
+		box:SetMaxLetters(4)
+		box:SetJustifyH'CENTER'
 
-        UnitFramesImprovedConfig.HPFontSize = menu.hpfontsize:GetValue();
-		UnitFramesImproved_UpdateStatusFonts();
-    end)
+		s.box = box
+		s.setter = setter
 
-    _G[menu.hpfontsize:GetName()..'Low']:SetText''
-    _G[menu.hpfontsize:GetName()..'High']:SetText''
-    _G[menu.hpfontsize:GetName()..'Text']:SetText'HP Font Size'
-	-----------------------------------------------------------
-	-- Resource (mana/rage/energy) Font Size Slider
-	menu.mpfontsize = CreateFrame('Slider', 'ufi_optionsmpfontsize', menu, 'OptionsSliderTemplate')
-    menu.mpfontsize:SetWidth(200)
-	menu.mpfontsize:SetHeight(16)
-    menu.mpfontsize:SetPoint('TOP', menu.hpfontsize, 0, -30)
-    menu.mpfontsize:SetMinMaxValues(7, 20)
-    menu.mpfontsize:SetValue(10)
-    menu.mpfontsize:SetValueStep(1)
-    menu.mpfontsize:SetScript('OnValueChanged', function()
+		-- syncing guards against the slider and the box re-triggering each other
+		s:SetScript('OnValueChanged', function()
+			local v = s:GetValue()
+			if not s.syncing then
+				s.syncing = true
+				box:SetText(v)
+				s.syncing = false
+			end
+			setter(v)
+		end)
 
-        UnitFramesImprovedConfig.MPFontSize = menu.mpfontsize:GetValue();
-		UnitFramesImproved_UpdateStatusFonts();
-    end)
+		local commit = function()
+			local v = tonumber(box:GetText())
+			if v then
+				if v < minv then v = minv end
+				if v > maxv then v = maxv end
+				s.syncing = true
+				box:SetText(v)
+				s.syncing = false
+				s:SetValue(v)
+				setter(v)
+			else
+				box:SetText(s:GetValue())
+			end
+			box:ClearFocus()
+		end
 
-    _G[menu.mpfontsize:GetName()..'Low']:SetText''
-    _G[menu.mpfontsize:GetName()..'High']:SetText''
-    _G[menu.mpfontsize:GetName()..'Text']:SetText'Resource Font Size'
-	-----------------------------------------------------------
-	-- Health Text X Slider
-	menu.healthtextX = CreateFrame('Slider', 'ufi_optionshealthtextX', menu, 'OptionsSliderTemplate')
-    menu.healthtextX:SetWidth(200)
-	menu.healthtextX:SetHeight(16)
-    menu.healthtextX:SetPoint('TOP', menu.mpfontsize, 0, -30)
-    menu.healthtextX:SetMinMaxValues(-40, 40)
-    menu.healthtextX:SetValue(0)
-    menu.healthtextX:SetValueStep(1)
-    menu.healthtextX:SetScript('OnValueChanged', function()
+		box:SetScript('OnEnterPressed', commit)
+		box:SetScript('OnEditFocusLost', commit)
+		box:SetScript('OnEscapePressed', function()
+			box:SetText(s:GetValue())
+			box:ClearFocus()
+		end)
 
-        UnitFramesImprovedConfig.HealthTextX = menu.healthtextX:GetValue();
-		UnitFramesImproved_UpdateHealthTextPos();
-    end)
+		table.insert(menu.sliders, s)
+		return s
+	end
 
-    _G[menu.healthtextX:GetName()..'Low']:SetText''
-    _G[menu.healthtextX:GetName()..'High']:SetText''
-    _G[menu.healthtextX:GetName()..'Text']:SetText'Health position X'
-	-----------------------------------------------------------
-	-- Health Text Y Slider
-	menu.healthtextY = CreateFrame('Slider', 'ufi_optionshealthtextY', menu, 'OptionsSliderTemplate')
-    menu.healthtextY:SetWidth(200)
-	menu.healthtextY:SetHeight(16)
-    menu.healthtextY:SetPoint('TOP', menu.healthtextX, 0, -30)
-    menu.healthtextY:SetMinMaxValues(-40, 40)
-    menu.healthtextY:SetValue(0)
-    menu.healthtextY:SetValueStep(1)
-    menu.healthtextY:SetScript('OnValueChanged', function()
+	-- Pushes current slider values into their boxes (used after loading config)
+	function ufi_RefreshSliderBoxes()
+		for _, s in ipairs(menu.sliders) do
+			s.syncing = true
+			s.box:SetText(s:GetValue())
+			s.syncing = false
+		end
+	end
 
-        UnitFramesImprovedConfig.HealthTextY = menu.healthtextY:GetValue();
-		UnitFramesImproved_UpdateHealthTextPos();
-    end)
+	menu.nametextX = ufi_AddSlider('nametextX', 'Name position X', -40, 40, function(v)
+		UnitFramesImprovedConfig.NameTextX = v
+		UnitFramesImproved_UpdateNamePos()
+	end)
 
-    _G[menu.healthtextY:GetName()..'Low']:SetText''
-    _G[menu.healthtextY:GetName()..'High']:SetText''
-    _G[menu.healthtextY:GetName()..'Text']:SetText'Health position Y'
-	-----------------------------------------------------------
-	-- Resource Text X Slider
-	menu.powertextX = CreateFrame('Slider', 'ufi_optionspowertextX', menu, 'OptionsSliderTemplate')
-    menu.powertextX:SetWidth(200)
-	menu.powertextX:SetHeight(16)
-    menu.powertextX:SetPoint('TOP', menu.healthtextY, 0, -30)
-    menu.powertextX:SetMinMaxValues(-40, 40)
-    menu.powertextX:SetValue(0)
-    menu.powertextX:SetValueStep(1)
-    menu.powertextX:SetScript('OnValueChanged', function()
+	menu.nametextY = ufi_AddSlider('nametextY', 'Name position Y', -40, 40, function(v)
+		UnitFramesImprovedConfig.NameTextY = v
+		UnitFramesImproved_UpdateNamePos()
+	end)
 
-        UnitFramesImprovedConfig.PowerTextX = menu.powertextX:GetValue();
-		UnitFramesImproved_UpdatePowerTextPos();
-    end)
+	menu.nametextfontsize = ufi_AddSlider('nametextfontsize', 'Name Font Size', 7, 20, function(v)
+		UnitFramesImprovedConfig.NameTextFontSize = v
+		UnitFramesImproved_UpdateNameFonts()
+	end)
 
-    _G[menu.powertextX:GetName()..'Low']:SetText''
-    _G[menu.powertextX:GetName()..'High']:SetText''
-    _G[menu.powertextX:GetName()..'Text']:SetText'Resource position X'
-	-----------------------------------------------------------
-	-- Resource Text Y Slider
-	menu.powertextY = CreateFrame('Slider', 'ufi_optionspowertextY', menu, 'OptionsSliderTemplate')
-    menu.powertextY:SetWidth(200)
-	menu.powertextY:SetHeight(16)
-    menu.powertextY:SetPoint('TOP', menu.powertextX, 0, -30)
-    menu.powertextY:SetMinMaxValues(-40, 40)
-    menu.powertextY:SetValue(0)
-    menu.powertextY:SetValueStep(1)
-    menu.powertextY:SetScript('OnValueChanged', function()
+	menu.healthtextX = ufi_AddSlider('healthtextX', 'HP position X', -40, 40, function(v)
+		UnitFramesImprovedConfig.HealthTextX = v
+		UnitFramesImproved_UpdateHealthTextPos()
+	end)
 
-        UnitFramesImprovedConfig.PowerTextY = menu.powertextY:GetValue();
-		UnitFramesImproved_UpdatePowerTextPos();
-    end)
+	menu.healthtextY = ufi_AddSlider('healthtextY', 'HP position Y', -40, 40, function(v)
+		UnitFramesImprovedConfig.HealthTextY = v
+		UnitFramesImproved_UpdateHealthTextPos()
+	end)
 
-    _G[menu.powertextY:GetName()..'Low']:SetText''
-    _G[menu.powertextY:GetName()..'High']:SetText''
-    _G[menu.powertextY:GetName()..'Text']:SetText'Resource position Y'
+	menu.hpfontsize = ufi_AddSlider('hpfontsize', 'HP Font Size', 7, 20, function(v)
+		UnitFramesImprovedConfig.HPFontSize = v
+		UnitFramesImproved_UpdateStatusFonts()
+	end)
+
+	menu.powertextX = ufi_AddSlider('powertextX', 'Resource position X', -40, 40, function(v)
+		UnitFramesImprovedConfig.PowerTextX = v
+		UnitFramesImproved_UpdatePowerTextPos()
+	end)
+
+	menu.powertextY = ufi_AddSlider('powertextY', 'Resource position Y', -40, 40, function(v)
+		UnitFramesImprovedConfig.PowerTextY = v
+		UnitFramesImproved_UpdatePowerTextPos()
+	end)
+
+	menu.mpfontsize = ufi_AddSlider('mpfontsize', 'Resource Font Size', 7, 20, function(v)
+		UnitFramesImprovedConfig.MPFontSize = v
+		UnitFramesImproved_UpdateStatusFonts()
+	end)
 	-----------------------------------------------------------
 	-- OnClick Button functions
 	menu.classportrait:SetScript('OnClick', function()
@@ -476,18 +427,11 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
         if this:GetChecked() == 1 then 
 			--SetCVar('ufiNameOutline', 1, true)
 			UnitFramesImprovedConfig.NameOutline = 1;
-			PlayerName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize, "OUTLINE");
-			TargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize, "OUTLINE");
-			TargetofTargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1, 'OUTLINE');
-			PetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1, "OUTLINE");
 		else
 			--SetCVar('ufiNameOutline', 0, false)
 			UnitFramesImprovedConfig.NameOutline = 0;
-			PlayerName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize);
-			TargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize);
-			TargetofTargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1);
-			PetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1);
 		end
+		UnitFramesImproved_UpdateNameFonts();
 		UnitFramesImproved_UpdateStatusFonts();
     end)
 
@@ -902,22 +846,12 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 		UIDropDownMenu_SetSelectedValue(menu.powerformat, UnitFramesImprovedConfig.PowerFormat or 1)
 		UIDropDownMenu_SetText(formatLabels[UnitFramesImprovedConfig.PowerFormat or 1], menu.powerformat)
 
+		ufi_RefreshSliderBoxes();
+
 		UnitFramesImproved_UpdateHealthTextPos();
 		UnitFramesImproved_UpdatePowerTextPos();
 		UnitFramesImproved_UpdateNamePos();
-
-		if UnitFramesImprovedConfig.NameOutline == 1 then
-		--if (GetCVar("ufiNameOutline") == "1") then
-			PlayerName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize, "OUTLINE");
-			TargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize, "OUTLINE");
-			TargetofTargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1, 'OUTLINE');
-			PetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1, "OUTLINE");
-		else
-			PlayerName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize);
-			TargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize);
-			TargetofTargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1);
-			PetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1);
-		end
+		UnitFramesImproved_UpdateNameFonts();
 
 		if ufi_modui == true then
 			menu.darkmode:Disable();

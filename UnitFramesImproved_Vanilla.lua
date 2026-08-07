@@ -317,6 +317,9 @@ function UnitFramesImproved_UpdateResourceBar()
 		else
 			PlayerFrameHealthBar:SetHeight(29 + manaHeight);
 		end
+		-- 1px past the slot on each side, to cover the art's inner indent
+		PlayerFrameHealthBar:SetWidth(121);
+		PlayerFrameHealthBar:SetPoint("TOPLEFT", 105, -22);
 	else
 		PlayerFrameManaBar:SetScript('OnShow', nil)
 		PlayerFrameManaBar:Show();
@@ -325,6 +328,8 @@ function UnitFramesImproved_UpdateResourceBar()
 		else
 			PlayerFrameHealthBar:SetHeight(29);
 		end
+		PlayerFrameHealthBar:SetWidth(119);
+		PlayerFrameHealthBar:SetPoint("TOPLEFT", 106, -22);
 		TextStatusBar_UpdateTextString(PlayerFrame.manabar);
 	end
 end
@@ -526,6 +531,19 @@ function UnitFramesImproved_UpdateStatusFonts()
 	if emtext then
 		emtext:SetFont(STANDARD_TEXT_FONT, mp, flags)
 	end
+end
+
+-- Applies NameTextFontSize and the outline setting to every unit name
+function UnitFramesImproved_UpdateNameFonts()
+	local size = UnitFramesImprovedConfig.NameTextFontSize or 11
+	local flags
+	if UnitFramesImprovedConfig.NameOutline == 1 then
+		flags = 'OUTLINE'
+	end
+	PlayerName:SetFont("Fonts\\FRIZQT__.TTF", size, flags)
+	TargetName:SetFont("Fonts\\FRIZQT__.TTF", size, flags)
+	TargetofTargetName:SetFont("Fonts\\FRIZQT__.TTF", size - 1, flags)
+	PetName:SetFont("Fonts\\FRIZQT__.TTF", size - 1, flags)
 end
 
 function UnitFramesImproved_TextStatusBar_UpdateTextString(textStatusBar)	

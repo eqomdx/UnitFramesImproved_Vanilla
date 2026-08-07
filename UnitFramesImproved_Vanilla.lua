@@ -475,8 +475,11 @@ function true_format(v)            -- STATUS TEXT FORMATTING ie 1.11k, 2.34m
 end
 
 -- Formats a statusbar value according to format:
--- 1 = value/max, 2 = value, 3 = percent, 4 = value (percent)
+-- 1 = value/max, 2 = value, 3 = percent, 4 = value (percent), 5 = none
 function ufi_FormatStatusText(v, max, format)
+	if format == 5 then
+		return ''
+	end
 	local percent = 0
 	if max > 0 then
 		percent = math.floor(v/max*100)
@@ -600,19 +603,24 @@ function UnitFramesImproved_TextStatusBar_UpdateTextString(textStatusBar)
 			end
 		end
 			
+		local format = UnitFramesImprovedConfig.HealthFormat or 1
+		if strfind(textStatusBar:GetName() or '', 'ManaBar') then
+			format = UnitFramesImprovedConfig.PowerFormat or 1
+		end
+
 		if ( valueMax > 0 ) then
 			textStatusBar:Show();
 
-			if ( value == 0 and textStatusBar.zeroText ) then
+			-- 'None' suppresses the text entirely, including the zero/dead text
+			if ( format == 5 ) then
+				string:SetText('');
+				string:Hide();
+			elseif ( value == 0 and textStatusBar.zeroText ) then
 				string:SetText(textStatusBar.zeroText);
 				textStatusBar.isZero = 1;
 				string:Show();
 			else
 				textStatusBar.isZero = nil;
-					local format = UnitFramesImprovedConfig.HealthFormat or 1
-					if strfind(textStatusBar:GetName() or '', 'ManaBar') then
-						format = UnitFramesImprovedConfig.PowerFormat or 1
-					end
 					string:SetText(ufi_FormatStatusText(v, max, format))
 				if ( GetCVar("statusBarText") == "1" and textStatusBar.textLockable ) then
 					string:Show();

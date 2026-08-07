@@ -190,8 +190,9 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
     menu.resetdefault:SetPoint('TOPRIGHT', menu, -25, -535)
 	
 	----------------------------------------------------
-	-- Status text format dropdowns (1 = value/max, 2 = value, 3 = percent, 4 = value (percent))
-	local formatLabels = {'Value / Max', 'Value', 'Percent', 'Value (Percent)'}
+	-- Status text format dropdowns
+	-- (1 = value/max, 2 = value, 3 = percent, 4 = value (percent), 5 = none)
+	local formatLabels = {'Value / Max', 'Value', 'Percent', 'Value (Percent)', 'None'}
 
 	menu.healthformatlabel = menu:CreateFontString(nil, 'OVERLAY', 'GameFontNormalSmall')
 	menu.healthformatlabel:SetPoint('TOPLEFT', menu, 40, -155)
@@ -200,7 +201,7 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 	menu.healthformat = CreateFrame('Frame', 'ufi_healthformat', menu, 'UIDropDownMenuTemplate')
 	menu.healthformat:SetPoint('TOPLEFT', menu, 5, -165)
 	UIDropDownMenu_Initialize(menu.healthformat, function()
-		for i = 1, 4 do
+		for i = 1, table.getn(formatLabels) do
 			local info = {}
 			info.text = formatLabels[i]
 			info.value = i
@@ -225,7 +226,7 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 	menu.powerformat = CreateFrame('Frame', 'ufi_powerformat', menu, 'UIDropDownMenuTemplate')
 	menu.powerformat:SetPoint('TOPLEFT', menu, 180, -165)
 	UIDropDownMenu_Initialize(menu.powerformat, function()
-		for i = 1, 4 do
+		for i = 1, table.getn(formatLabels) do
 			local info = {}
 			info.text = formatLabels[i]
 			info.value = i

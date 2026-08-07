@@ -205,7 +205,9 @@ function MH3Blizz:HealthUpdate()
 
     -- UFI format override (1 = value/max, 2 = value, 3 = percent, 4 = value (percent))
     if UnitFramesImprovedConfig and UnitFramesImprovedConfig.HealthFormat and ufi_FormatStatusText then
-        if max == 100 then
+        if UnitFramesImprovedConfig.HealthFormat == 5 then
+            htext:SetText("")
+        elseif max == 100 then
             -- MobHealth only knows a percentage for this unit
             htext:SetText(cur.."%")
         else

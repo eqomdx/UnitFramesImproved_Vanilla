@@ -50,11 +50,14 @@
 		end
 
         if uBoth == 1 then
-            if max == 100 then
+			local fmt = UnitFramesImprovedConfig.HealthFormat or 1
+            if fmt == 5 then
+                string:SetText('')
+            elseif max == 100 then
                 -- MobHealth only knows a percentage for this unit
                 string:SetText(percent..'%')
             else
-				string:SetText(ufi_FormatStatusText(v, max, UnitFramesImprovedConfig.HealthFormat or 1))
+				string:SetText(ufi_FormatStatusText(v, max, fmt))
             end
         elseif uValue  == 1 and uBoth == 0 then
             local logic = MH3BlizzConfig.healthPerc and v <= 100 and percent == v

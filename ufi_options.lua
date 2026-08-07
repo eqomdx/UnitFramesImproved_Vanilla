@@ -154,15 +154,6 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
     _G[menu.statusglow:GetName()..'Text']:SetPoint('LEFT', menu.statusglow, 'RIGHT', 4, 0)
     _G[menu.statusglow:GetName()..'Text']:SetText'Status Glow'
 	-----------------------------------------------------
-	--Hide Resource Bar checkbutton
-	menu.hideresource = CreateFrame('CheckButton', 'ufi_hideresource', menu, 'UICheckButtonTemplate')
-    menu.hideresource:SetHeight(20) menu.hideresource:SetWidth(20)
-    menu.hideresource:SetPoint('TOPLEFT', menu, 240, -140)
-	_G[menu.hideresource:GetName()..'Text']:SetJustifyH'LEFT'
-    _G[menu.hideresource:GetName()..'Text']:SetWidth(270)
-    _G[menu.hideresource:GetName()..'Text']:SetPoint('LEFT', menu.hideresource, 'RIGHT', 4, 0)
-    _G[menu.hideresource:GetName()..'Text']:SetText'Hide Resource Bar'
-	-----------------------------------------------------
 	--Compact mode checkbutton
 	menu.compactmode = CreateFrame('CheckButton', 'ufi_compactmode', menu, 'UICheckButtonTemplate')
     menu.compactmode:SetHeight(20) menu.compactmode:SetWidth(20)
@@ -552,16 +543,6 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 		end
     end)
 
-	menu.hideresource:SetScript('OnClick', function()
-        if this:GetChecked() == 1 then
-			UnitFramesImprovedConfig.HideResourceBar = 1;
-		else
-			UnitFramesImprovedConfig.HideResourceBar = 0;
-		end
-		-- Restyle applies the texture variant, bar sizing and text position
-		UnitFramesImproved_Style_PlayerFrame();
-    end)
-
 	menu.compactmode:SetScript('OnClick', function()
         if this:GetChecked() == 1 then 
 			SetCVar('ufiCompactMode', 1, true)
@@ -737,12 +718,6 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 			menu.compactmode:SetChecked(true)
 		else
 			menu.compactmode:SetChecked(false)
-		end
-
-		if UnitFramesImprovedConfig.HideResourceBar == 1 then
-			menu.hideresource:SetChecked(true)
-		else
-			menu.hideresource:SetChecked(false)
 		end
 
 		if UnitFramesImprovedConfig.NameTextX then

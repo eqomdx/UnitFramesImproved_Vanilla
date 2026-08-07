@@ -62,13 +62,8 @@ local OnUpdate = function()
     --PlayerFrame.ExtraManaBar.Text:SetText(true_format(v))
 	--PlayerFrame.ExtraManaBar.Text:SetText(v)
 
-	--if GetCVar'ufiPercentage' == '1' then
-	if UnitFramesImprovedConfig.Percentage == 1 then 
-		--PlayerFrame.ExtraManaBar.Text:SetText(true_format(v)..'/'..true_format(max).. ' \226\128\148 ' ..percent..'%')
-		emtext:SetText(true_format(v)..'/'..true_format(max).. ' \226\128\148 ' ..percent..'%') --added
-	else
-		--PlayerFrame.ExtraManaBar.Text:SetText(true_format(v)..'/'..true_format(max))
-		emtext:SetText(true_format(v)..'/'..true_format(max)) --added
+	if UnitFramesImprovedConfig and ufi_FormatStatusText then
+		emtext:SetText(ufi_FormatStatusText(v, max, UnitFramesImprovedConfig.PowerFormat or 1))
 	end
 end
 
@@ -84,11 +79,9 @@ function ExtraManaStyle()
 		end
 		--if (GetCVar("ufiNameOutline") == "1") then
 		if UnitFramesImprovedConfig.NameOutline == 1 then
-			--PlayerFrame.ExtraManaBar.Text:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE')
-			emtext:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE') --added
-		else 
-			--PlayerFrame.ExtraManaBar.Text:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize)
-			emtext:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize) --added
+			emtext:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.MPFontSize or 10, 'OUTLINE') --added
+		else
+			emtext:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.MPFontSize or 10) --added
 		end
 
 		if (GetCVar("ufiCompactMode") == "1") then
@@ -103,19 +96,7 @@ function ExtraManaStyle()
         PlayerFrame.ExtraManaBar:Hide()
 		UfiExtraManaText:Hide()
         f.loaded = true
-		if (GetCVar("ufiCompactMode") == "1") then
-			if (GetCVar("ufiDarkMode") == "1") then
-				UnitFramesImproved_SetTexture(PlayerFrameTexture, "DarkCompactUI");
-			else
-				UnitFramesImproved_SetTexture(PlayerFrameTexture, "compactUI");
-			end
-		else
-			if (GetCVar("ufiDarkMode") == "1") then
-				UnitFramesImproved_SetTexture(PlayerFrameTexture, "darkUI");
-			else
-				UnitFramesImproved_SetTexture(PlayerFrameTexture, "UI");
-			end
-		end
+		UnitFramesImproved_ApplyPlayerTexture();
     end
 end
 

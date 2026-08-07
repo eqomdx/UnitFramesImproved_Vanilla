@@ -6,13 +6,16 @@
     local move = function()
 		if ufi_modui == true then return end;
         for _, v in pairs ({MobHealth3BlizzardHealthText, MobHealth3BlizzardPowerText}) do
+			-- Power text uses the independent resource font size
+			local size = UnitFramesImprovedConfig.HPFontSize
+			if v:GetName() == 'MobHealth3BlizzardPowerText' then
+				size = UnitFramesImprovedConfig.MPFontSize or size
+			end
 			if UnitFramesImprovedConfig.NameOutline == 1 then
 			--if (GetCVar("ufiNameOutline") == "1") then
-				v:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE')
-				--v:SetFont(STANDARD_TEXT_FONT, GetCVar("ufiHPFontSize"), 'OUTLINE')
+				v:SetFont(STANDARD_TEXT_FONT, size, 'OUTLINE')
 			else
-				v:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize)
-				--v:SetFont(STANDARD_TEXT_FONT, GetCVar("ufiHPFontSize"))
+				v:SetFont(STANDARD_TEXT_FONT, size)
 			end
             v:SetShadowOffset(0, 0)
 			
@@ -34,12 +37,9 @@
         local string  = MobHealth3BlizzardHealthText
         move()
 
-        if MH3BlizzConfig.healthAbs then
-            if max == 100 then
-                -- Do nothing!
-            else
-                v = math.floor(v)
-            end
+        -- MobHealth3 returns a fractional estimate; always floor it for display
+        if max ~= 100 then
+            v = math.floor(v)
         end
 
 		-- FOR COLOR CHANGING HP 
@@ -51,16 +51,11 @@
 
         if uBoth == 1 then
             if max == 100 then
+                -- MobHealth only knows a percentage for this unit
                 string:SetText(percent..'%')
             else
-				if UnitFramesImprovedConfig.Percentage == 1 then
-				--if (GetCVar("ufiPercentage") == "1") then
-					string:SetText(true_format(v)..'/'..true_format(max)..' — '..percent..'%')
-				else
-					string:SetText(true_format(v)..'/'..true_format(max))
-				end
+				string:SetText(ufi_FormatStatusText(v, max, UnitFramesImprovedConfig.HealthFormat or 1))
             end
-            string:SetPoint('RIGHT', -8, 0)
         elseif uValue  == 1 and uBoth == 0 then
             local logic = MH3BlizzConfig.healthPerc and v <= 100 and percent == v
             local t = logic and true_format(v)..'%' or true_format(v)
@@ -96,18 +91,7 @@
 		end
         
         if uBoth == 1 then
-            if max == 100 then
-                string:SetText(percent..'%')
-            else
-				if UnitFramesImprovedConfig.Percentage == 1 then
-				--if (GetCVar("ufiPercentage") == "1") then
-					string:SetText(true_format(v)..'/'..true_format(max)..' — '..percent..'%')
-				else
-					string:SetText(true_format(v)..'/'..true_format(max))
-				end
-            end
-			--string:ClearAllPoints();
-            string:SetPoint('RIGHT', -8, 0) -- -8
+			string:SetText(ufi_FormatStatusText(v, max, UnitFramesImprovedConfig.PowerFormat or 1))
         elseif uValue  == 1 and uBoth == 0 then
             local logic = MH3BlizzConfig.powerPerc and v <= 100 and percent == v and class ~= 'ROGUE'
             local t = logic and true_format(v)..'%' or true_format(v)

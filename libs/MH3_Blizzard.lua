@@ -37,12 +37,16 @@ function MH3Blizz:OnInitialize()
     -- Create frame and fontstrings
 
     local frame = CreateFrame("frame", "MobHealth3BlizzardFrame", TargetFrame)
+    -- OVERLAY layer + raised level so the texts draw above the frame outline,
+    -- like the player frame texts do
+    frame:SetAllPoints(TargetFrame)
+    frame:SetFrameLevel(TargetFrame:GetFrameLevel() + 2)
 
-    htext = frame:CreateFontString("MobHealth3BlizzardHealthText", "ARTWORK")
+    htext = frame:CreateFontString("MobHealth3BlizzardHealthText", "OVERLAY")
     htext:SetFontObject(GameFontNormalSmall)
     htext:SetTextColor(1, 1, 1, 1)
 
-    ptext = frame:CreateFontString("MobHealth3BlizzardPowerText", "ARTWORK")
+    ptext = frame:CreateFontString("MobHealth3BlizzardPowerText", "OVERLAY")
     ptext:SetFontObject(GameFontNormalSmall)
     ptext:SetTextColor(1, 1, 1, 1)
 	
@@ -148,6 +152,11 @@ function MH3Blizz:OnEnable()
     self:RegisterEvent("UNIT_HEALTH")
     self:RegisterEvent("UNIT_MANA")
     self:RegisterEvent("PLAYER_TARGET_CHANGED")
+
+    -- Apply the configured UFI font sizes to the target texts
+    if UnitFramesImproved_UpdateStatusFonts and not ufi_modui then
+        UnitFramesImproved_UpdateStatusFonts()
+    end
 end
 
 --[[
@@ -174,19 +183,36 @@ end
 --]]
 
 function MH3Blizz_Update_TextPos()
-	if GetCVar'ufiCompactMode' == '1' then
-		-- COMPACT SETTINGS
-		htext:SetPoint("TOP", TargetFrameHealthBar, "BOTTOM", MH3BlizzConfig.healthX-2, MH3BlizzConfig.healthY+13)
-		ptext:SetPoint("TOP", TargetFrameManaBar, "BOTTOM", MH3BlizzConfig.powerX-2, MH3BlizzConfig.powerY+12)
-	else 
-		-- EXTENDED SETTINGS
-		htext:SetPoint("TOP", TargetFrameHealthBar, "BOTTOM", MH3BlizzConfig.healthX-2, MH3BlizzConfig.healthY+11)
-		ptext:SetPoint("TOP", TargetFrameManaBar, "BOTTOM", MH3BlizzConfig.powerX-2, MH3BlizzConfig.powerY+10)
+	if not (MH3BlizzConfig and htext) then return end
+	-- UFI health/power text offsets, X mirrored on the target frame (like the name sliders)
+	local ufiX, ufiY, ufiPX, ufiPY = 0, 0, 0, 0
+	if UnitFramesImprovedConfig then
+		ufiX = UnitFramesImprovedConfig.HealthTextX or 0
+		ufiY = UnitFramesImprovedConfig.HealthTextY or 0
+		ufiPX = UnitFramesImprovedConfig.PowerTextX or 0
+		ufiPY = UnitFramesImprovedConfig.PowerTextY or 0
 	end
+	-- Anchored to the target's own bars, mirroring the player texts (see
+	-- UnitFramesImproved_UpdateHealthTextPos), so both frames stay aligned
+	htext:ClearAllPoints()
+	htext:SetPoint("CENTER", TargetFrameHealthBar, "CENTER", (MH3BlizzConfig.healthX or 0) - ufiX, (MH3BlizzConfig.healthY or 0) + ufiY)
+	ptext:ClearAllPoints()
+	ptext:SetPoint("CENTER", TargetFrameManaBar, "CENTER", (MH3BlizzConfig.powerX or 0) - ufiPX, (MH3BlizzConfig.powerY or 0) + ufiPY)
 end
 
 function MH3Blizz:HealthUpdate()
     local cur, max = MobHealth3:GetUnitHealth("target", UnitHealth("target"), UnitHealthMax("target"))
+
+    -- UFI format override (1 = value/max, 2 = value, 3 = percent, 4 = value (percent))
+    if UnitFramesImprovedConfig and UnitFramesImprovedConfig.HealthFormat and ufi_FormatStatusText then
+        if max == 100 then
+            -- MobHealth only knows a percentage for this unit
+            htext:SetText(cur.."%")
+        else
+            htext:SetText(ufi_FormatStatusText(math.floor(cur), max, UnitFramesImprovedConfig.HealthFormat))
+        end
+        return
+    end
 
     local absText, percText = "", ""
 
@@ -215,7 +241,13 @@ function MH3Blizz:PowerUpdate()
     
     -- No power? No text!
     if max == 0 then ptext:SetText(); return; end
-    
+
+    -- UFI format override (1 = value/max, 2 = value, 3 = percent, 4 = value (percent))
+    if UnitFramesImprovedConfig and UnitFramesImprovedConfig.PowerFormat and ufi_FormatStatusText then
+        ptext:SetText(ufi_FormatStatusText(cur, max, UnitFramesImprovedConfig.PowerFormat))
+        return
+    end
+
     local absText, percText = "", ""
 
     -- Set absolute text

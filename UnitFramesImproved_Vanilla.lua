@@ -38,6 +38,14 @@ function UnitFramesImproved_Default_Options()
 	if not UnitFramesImprovedConfig.NameTextY			then	UnitFramesImprovedConfig.NameTextY			= 5		end
 	if not UnitFramesImprovedConfig.NameTextFontSize	then	UnitFramesImprovedConfig.NameTextFontSize	= 11	end
 	if not UnitFramesImprovedConfig.HPFontSize			then	UnitFramesImprovedConfig.HPFontSize			= 10	end
+	if not UnitFramesImprovedConfig.MPFontSize			then	UnitFramesImprovedConfig.MPFontSize			= 10	end
+	if not UnitFramesImprovedConfig.HealthTextX			then	UnitFramesImprovedConfig.HealthTextX		= 0		end
+	if not UnitFramesImprovedConfig.HealthTextY			then	UnitFramesImprovedConfig.HealthTextY		= 0		end
+	if not UnitFramesImprovedConfig.PowerTextX			then	UnitFramesImprovedConfig.PowerTextX			= 0		end
+	if not UnitFramesImprovedConfig.PowerTextY			then	UnitFramesImprovedConfig.PowerTextY			= 0		end
+	if not UnitFramesImprovedConfig.HealthFormat		then	UnitFramesImprovedConfig.HealthFormat		= 1		end
+	if not UnitFramesImprovedConfig.PowerFormat			then	UnitFramesImprovedConfig.PowerFormat		= 1		end
+	if not UnitFramesImprovedConfig.HideResourceBar		then	UnitFramesImprovedConfig.HideResourceBar	= 0		end
 end
 
 function UnitFramesImproved_Reset_Options()
@@ -58,8 +66,16 @@ function UnitFramesImproved_Reset_Options()
 	-------
 	UnitFramesImprovedConfig.NameTextX			= 0		
 	UnitFramesImprovedConfig.NameTextY			= 5		
-	UnitFramesImprovedConfig.NameTextFontSize	= 11	
+	UnitFramesImprovedConfig.NameTextFontSize	= 11
 	UnitFramesImprovedConfig.HPFontSize			= 10
+	UnitFramesImprovedConfig.MPFontSize			= 10
+	UnitFramesImprovedConfig.HealthTextX		= 0
+	UnitFramesImprovedConfig.HealthTextY		= 0
+	UnitFramesImprovedConfig.PowerTextX			= 0
+	UnitFramesImprovedConfig.PowerTextY			= 0
+	UnitFramesImprovedConfig.HealthFormat		= 1
+	UnitFramesImprovedConfig.PowerFormat		= 1
+	UnitFramesImprovedConfig.HideResourceBar	= 0
 end
 
 function UnitFramesImproved_Vanilla_OnLoad()
@@ -203,39 +219,54 @@ function UnitFramesImproved_Style_PetFrame()
 	end
 end
 
+-- Single place that decides the player frame art: style comes from the dark/compact
+-- CVars, and the -NoResource variant (bar divider removed) from the hide option.
+-- The player frame has no classification art, unlike the target frame.
+function UnitFramesImproved_ApplyPlayerTexture()
+	local style;
+	if (GetCVar("ufiCompactMode") == "1") then
+		if (GetCVar("ufiDarkMode") == "1") then
+			style = "DarkCompactUI";
+		else
+			style = "compactUI";
+		end
+	else
+		if (GetCVar("ufiDarkMode") == "1") then
+			style = "darkUI";
+		else
+			style = "UI";
+		end
+	end
+
+	local suffix = "";
+	if UnitFramesImprovedConfig.HideResourceBar == 1 then
+		suffix = "-NoResource";
+	end
+
+	PlayerFrameTexture:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\" .. style .. "-TargetingFrame" .. suffix);
+end
+
 function UnitFramesImproved_Style_PlayerFrame()
 	PlayerFrameHealthBar.lockColor = true;
 	PlayerFrameHealthBar.capNumericDisplay = true;
-	
+
 
 	--PlayerFrame:SetScale(1.3);
 	--TargetFrame:SetScale(1.3);
 
 	--PlayerFrameManaBarText:SetTextColor(.6, .65, 1)
 
-	if (GetCVar("ufiCompactMode") == "0") then
-		if (GetCVar("ufiDarkMode") == "0") then
-			PlayerFrameTexture:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\UI-TargetingFrame");
-		else
-			PlayerFrameTexture:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\darkUI-TargetingFrame");
-		end
+	UnitFramesImproved_ApplyPlayerTexture();
 
+	if (GetCVar("ufiCompactMode") == "0") then
 		PlayerFrameHealthBar:SetWidth(119);
 		PlayerFrameHealthBar:SetHeight(29);
 		PlayerFrameHealthBar:SetPoint("TOPLEFT",106,-22);
-		PlayerFrameHealthBarText:SetPoint("CENTER",50,5);
+		UnitFramesImproved_UpdateHealthTextPos();
 
 		PlayerFrameManaBar:SetPoint("TOPLEFT",106,-51);
-		PlayerFrameManaBarText:SetPoint("CENTER",50,-8);
+		UnitFramesImproved_UpdatePowerTextPos();
 	else
-		--PlayerFrameTexture:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\UI-TargetingFrame");
-		--PlayerFrameTexture:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-NoMana");
-		--PlayerFrameTexture:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\UI-TargetingFrame-NoMana");
-		if (GetCVar("ufiDarkMode") == "0") then
-			PlayerFrameTexture:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\compactUI-TargetingFrame");
-		else
-			PlayerFrameTexture:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\DarkCompactUI-TargetingFrame");
-		end
 		--PlayerFrameTexture:SetTexture("");
 		--PlayerFrameTexture:SetTexCoord(1, 0, 0, 1)
 		--PlayerFrameTexture:ClearAllPoints()
@@ -246,10 +277,10 @@ function UnitFramesImproved_Style_PlayerFrame()
 
 		PlayerFrameHealthBar:SetHeight(20);
 		PlayerFrameHealthBar:SetPoint("TOPLEFT",106,-22);
-		PlayerFrameHealthBarText:SetPoint("CENTER",50,16);
+		UnitFramesImproved_UpdateHealthTextPos();
 
 		PlayerFrameManaBar:SetPoint("TOPLEFT",106,-42);
-		PlayerFrameManaBarText:SetPoint("CENTER",50,3);
+		UnitFramesImproved_UpdatePowerTextPos();
 
 		--[[
 		if (GetCVar("ufiDarkMode") == "1") then
@@ -262,10 +293,71 @@ function UnitFramesImproved_Style_PlayerFrame()
 
 	if UnitFramesImprovedConfig.StatusGlow == 1 then
 	--if (GetCVar("ufiStatusGlow") == "1") then
-		PlayerStatusTexture:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\UI-Player-Status");	
+		PlayerStatusTexture:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\UI-Player-Status");
 	else
 		PlayerStatusTexture:SetTexture(nil);
-	end	
+	end
+
+	UnitFramesImproved_UpdateResourceBar();
+end
+
+-- Hides/shows the player resource (mana/rage/energy) bar; when hidden the
+-- health bar expands to also cover the resource bar's space
+function UnitFramesImproved_UpdateResourceBar()
+	local manaHeight = math.floor((PlayerFrameManaBar:GetHeight() or 12) + 0.5)
+	if manaHeight == 0 then manaHeight = 12 end
+
+	if UnitFramesImprovedConfig.HideResourceBar == 1 then
+		-- Blizzard code re-Shows the bar on every value update, trap it
+		PlayerFrameManaBar:SetScript('OnShow', function() this:Hide() end)
+		PlayerFrameManaBar:Hide();
+		PlayerFrameManaBarText:Hide();
+		if (GetCVar("ufiCompactMode") == "1") then
+			PlayerFrameHealthBar:SetHeight(20 + manaHeight);
+		else
+			PlayerFrameHealthBar:SetHeight(29 + manaHeight);
+		end
+	else
+		PlayerFrameManaBar:SetScript('OnShow', nil)
+		PlayerFrameManaBar:Show();
+		if (GetCVar("ufiCompactMode") == "1") then
+			PlayerFrameHealthBar:SetHeight(20);
+		else
+			PlayerFrameHealthBar:SetHeight(29);
+		end
+		TextStatusBar_UpdateTextString(PlayerFrame.manabar);
+	end
+end
+
+-- Auto-hides the target resource bar for targets without a resource and
+-- expands the target health bar into its space (mirrors the player option)
+function UnitFramesImproved_UpdateTargetResourceBar()
+	local noResource = (UnitManaMax("target") == 0)
+	if TargetFrame.ufiNoResource == noResource then
+		return
+	end
+	TargetFrame.ufiNoResource = noResource
+
+	local manaHeight = math.floor((TargetFrameManaBar:GetHeight() or 12) + 0.5)
+	if manaHeight == 0 then manaHeight = 12 end
+	local base
+	if (GetCVar("ufiCompactMode") == "1") then
+		base = 20
+	else
+		base = 29
+	end
+
+	if noResource then
+		TargetFrameManaBar:Hide()
+		TargetFrameHealthBar:SetHeight(base + manaHeight)
+	else
+		TargetFrameManaBar:Show()
+		TargetFrameHealthBar:SetHeight(base)
+	end
+	UnitFramesImproved_TargetFrame_CheckClassification()
+	if MH3Blizz_Update_TextPos then
+		MH3Blizz_Update_TextPos()
+	end
 end
 
 function UnitFramesImproved_ColorUpdate(value, smooth) --> HealthBar_OnValueChanged
@@ -335,15 +427,104 @@ function UnitFramesImproved_Style_TargetFrame(unit)
 			TargetFrameHealthBar:SetWidth(119);
 			TargetFrameHealthBar.lockColor = true;
 		end
+		-- Re-apply the no-resource expansion after the base heights above
+		TargetFrame.ufiNoResource = nil;
+		UnitFramesImproved_UpdateTargetResourceBar();
 end
 
-function true_format(v)            -- STATUS TEXT FORMATTING ie 1.5k, 2.3m
-         if v > 1E7 then return (math.floor(v/1E6))..'m'
-         elseif v > 1E6 then return (math.floor((v/1E6)*10)/10)..'m'
-         elseif v > 1E4 then return (math.floor(v/1E3))..'k'
-         elseif v > 1E3 and UnitFramesImprovedConfig.TrueFormat == 1 then return (math.floor((v/1E3)*10)/10)..'k'
-		 --elseif ( v > 1E3 and GetCVar("ufiTrueFormat") == "1" ) then return (math.floor((v/1E3)*10)/10)..'k'
-         else return v 
+function true_format(v)            -- STATUS TEXT FORMATTING ie 1.11k, 2.34m
+         -- 2 decimal places, e.g. 1110 -> 1.11k. 'Format HP<10k' decides whether
+         -- values between 1k and 10k are abbreviated at all.
+         if v > 1E6 then return string.format('%.2fm', v/1E6)
+         elseif v > 1E4 then return string.format('%.2fk', v/1E3)
+         elseif v > 1E3 and UnitFramesImprovedConfig.TrueFormat == 1 then return string.format('%.2fk', v/1E3)
+         else return v
+	end
+end
+
+-- Formats a statusbar value according to format:
+-- 1 = value/max, 2 = value, 3 = percent, 4 = value (percent)
+function ufi_FormatStatusText(v, max, format)
+	local percent = 0
+	if max > 0 then
+		percent = math.floor(v/max*100)
+	end
+	if format == 3 then
+		return percent..'%'
+	elseif format == 4 then
+		return true_format(v)..' ('..percent..'%)'
+	elseif format == 2 then
+		if UnitFramesImprovedConfig.Percentage == 1 then
+			return true_format(v).. ' \226\128\148 ' ..percent..'%'
+		else
+			return true_format(v)
+		end
+	else
+		if UnitFramesImprovedConfig.Percentage == 1 then
+			return true_format(v)..'/'..true_format(max).. ' \226\128\148 ' ..percent..'%'
+		else
+			return true_format(v)..'/'..true_format(max)
+		end
+	end
+end
+
+-- Text positioning
+--
+-- Every text anchors to its OWN bar rather than to the frame, so player and target
+-- stay aligned automatically: the two frames' bars are the same size and sit at the
+-- same height, and a bar that grows (resource bar hidden) carries its text with it.
+-- The target side is X mirrored, matching the mirrored frame art.
+
+function UnitFramesImproved_UpdateHealthTextPos()
+	local x = UnitFramesImprovedConfig.HealthTextX or 0
+	local y = UnitFramesImprovedConfig.HealthTextY or 0
+	PlayerFrameHealthBarText:ClearAllPoints()
+	PlayerFrameHealthBarText:SetPoint("CENTER", PlayerFrameHealthBar, "CENTER", x, y)
+	if MH3Blizz_Update_TextPos then
+		MH3Blizz_Update_TextPos()
+	end
+end
+
+function UnitFramesImproved_UpdatePowerTextPos()
+	local x = UnitFramesImprovedConfig.PowerTextX or 0
+	local y = UnitFramesImprovedConfig.PowerTextY or 0
+	PlayerFrameManaBarText:ClearAllPoints()
+	PlayerFrameManaBarText:SetPoint("CENTER", PlayerFrameManaBar, "CENTER", x, y)
+	if MH3Blizz_Update_TextPos then
+		MH3Blizz_Update_TextPos()
+	end
+end
+
+-- Names anchor to the health bar's TOP edge, which stays put when the bar grows
+function UnitFramesImproved_UpdateNamePos()
+	local x = UnitFramesImprovedConfig.NameTextX or 0
+	local y = UnitFramesImprovedConfig.NameTextY or 0
+	PlayerName:ClearAllPoints()
+	PlayerName:SetPoint("CENTER", PlayerFrameHealthBar, "TOP", x, y + 5)
+	TargetName:ClearAllPoints()
+	TargetName:SetPoint("CENTER", TargetFrameHealthBar, "TOP", -x, y + 5)
+end
+
+-- Applies HPFontSize to all health texts and MPFontSize to all resource texts
+function UnitFramesImproved_UpdateStatusFonts()
+	local hp = UnitFramesImprovedConfig.HPFontSize or 10
+	local mp = UnitFramesImprovedConfig.MPFontSize or 10
+	local flags
+	if UnitFramesImprovedConfig.NameOutline == 1 then
+		flags = 'OUTLINE'
+	end
+	PlayerFrameHealthBarText:SetFont(STANDARD_TEXT_FONT, hp, flags)
+	PetFrameHealthBarText:SetFont(STANDARD_TEXT_FONT, hp - 2, flags)
+	if MobHealth3BlizzardHealthText then
+		MobHealth3BlizzardHealthText:SetFont(STANDARD_TEXT_FONT, hp, flags)
+	end
+	PlayerFrameManaBarText:SetFont(STANDARD_TEXT_FONT, mp, flags)
+	PetFrameManaBarText:SetFont(STANDARD_TEXT_FONT, mp - 2, flags)
+	if MobHealth3BlizzardPowerText then
+		MobHealth3BlizzardPowerText:SetFont(STANDARD_TEXT_FONT, mp, flags)
+	end
+	if emtext then
+		emtext:SetFont(STANDARD_TEXT_FONT, mp, flags)
 	end
 end
 
@@ -354,6 +535,12 @@ function UnitFramesImproved_TextStatusBar_UpdateTextString(textStatusBar)
 	local string = textStatusBar.TextString;
 
 	if(string) then
+		-- Keep the player resource bar hidden if configured
+		if UnitFramesImprovedConfig.HideResourceBar == 1 and textStatusBar:GetName() == 'PlayerFrameManaBar' then
+			textStatusBar:Hide();
+			string:Hide();
+			return;
+		end
 		local value = textStatusBar:GetValue();
 		local valueMin, valueMax = textStatusBar:GetMinMaxValues();
 		local pp = UnitPowerType'player'
@@ -385,12 +572,11 @@ function UnitFramesImproved_TextStatusBar_UpdateTextString(textStatusBar)
 				string:Show();
 			else
 				textStatusBar.isZero = nil;
-					--if GetCVar'ufiPercentage' == '1' then
-					if UnitFramesImprovedConfig.Percentage	== 1 then
-						string:SetText(true_format(v)..'/'..true_format(max).. ' \226\128\148 ' ..percent..'%')
-					else
-						string:SetText(true_format(v)..'/'..true_format(max))
+					local format = UnitFramesImprovedConfig.HealthFormat or 1
+					if strfind(textStatusBar:GetName() or '', 'ManaBar') then
+						format = UnitFramesImprovedConfig.PowerFormat or 1
 					end
+					string:SetText(ufi_FormatStatusText(v, max, format))
 				if ( GetCVar("statusBarText") == "1" and textStatusBar.textLockable ) then
 					string:Show();
 				elseif ( textStatusBar.lockShow > 0 ) then
@@ -433,6 +619,7 @@ function UnitFramesImproved_TargetFrame_Update()
 
 
 	MH3Blizz:PowerUpdate();
+	UnitFramesImproved_UpdateTargetResourceBar();
 	-- Set back color of health bar
 	TargetofTarget_Update();
 	if ( UnitIsTapped("target") and not UnitIsTappedByPlayer("target") ) then
@@ -526,16 +713,23 @@ end
 function UnitFramesImproved_SetTexture(frame, type)
 	local classification = UnitClassification("target");
 
+	-- No-resource art variant (divider between the two bar slots removed) for
+	-- targets that have no mana/rage/energy
+	local suffix = "";
+	if UnitManaMax("target") == 0 then
+		suffix = "-NoResource";
+	end
+
 	if ( classification == "worldboss" ) then
-		frame:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\" .. type .. "-TargetingFrame-Elite");
+		frame:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\" .. type .. "-TargetingFrame-Elite" .. suffix);
 	elseif ( classification == "rareelite"  ) then
-		frame:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\" .. type .. "-TargetingFrame-Rare-Elite");
+		frame:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\" .. type .. "-TargetingFrame-Rare-Elite" .. suffix);
 	elseif ( classification == "elite"  ) then
-		frame:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\" .. type .. "-TargetingFrame-Elite");
+		frame:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\" .. type .. "-TargetingFrame-Elite" .. suffix);
 	elseif ( classification == "rare"  ) then
-		frame:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\" .. type .. "-TargetingFrame-Rare");
+		frame:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\" .. type .. "-TargetingFrame-Rare" .. suffix);
 	else
-		frame:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\" .. type .. "-TargetingFrame");
+		frame:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\" .. type .. "-TargetingFrame" .. suffix);
 	end
 end
 

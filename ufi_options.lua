@@ -2,7 +2,7 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 	
 	local _, class = UnitClass'player'
 
-    menu:SetWidth(360) menu:SetHeight(370)
+    menu:SetWidth(360) menu:SetHeight(555)
     menu:SetPoint('CENTER', UIParent)
     menu:SetBackdrop({bgFile   = [[Interface\Tooltips\UI-Tooltip-Background]],
                       edgeFile = [[Interface\DialogFrame\UI-DialogBox-Border]],
@@ -33,12 +33,12 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
     menu.reload:SetWidth(100) menu.reload:SetHeight(20)
     menu.reload:SetText'Reload UI'
     menu.reload:SetFont(STANDARD_TEXT_FONT, 10)
-    menu.reload:SetPoint('TOP', menu, 0, -420)
+    menu.reload:SetPoint('TOP', menu, 0, -575)
     menu.reload:Hide()
 
 	function reload_request()
 		menu.reload:Show();
-		menu:SetHeight(470);
+		menu:SetHeight(635);
 	end
 
 	menu.reload.description = menu.reload:CreateFontString(nil, 'OVERLAY', 'GameFontNormal')
@@ -172,6 +172,15 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
     _G[menu.statusglow:GetName()..'Text']:SetPoint('LEFT', menu.statusglow, 'RIGHT', 4, 0)
     _G[menu.statusglow:GetName()..'Text']:SetText'Status Glow'
 	-----------------------------------------------------
+	--Hide Resource Bar checkbutton
+	menu.hideresource = CreateFrame('CheckButton', 'ufi_hideresource', menu, 'UICheckButtonTemplate')
+    menu.hideresource:SetHeight(20) menu.hideresource:SetWidth(20)
+    menu.hideresource:SetPoint('TOPLEFT', menu, 240, -160)
+	_G[menu.hideresource:GetName()..'Text']:SetJustifyH'LEFT'
+    _G[menu.hideresource:GetName()..'Text']:SetWidth(270)
+    _G[menu.hideresource:GetName()..'Text']:SetPoint('LEFT', menu.hideresource, 'RIGHT', 4, 0)
+    _G[menu.hideresource:GetName()..'Text']:SetText'Hide Resource Bar'
+	-----------------------------------------------------
 	--Compact mode checkbutton
 	menu.compactmode = CreateFrame('CheckButton', 'ufi_compactmode', menu, 'UICheckButtonTemplate')
     menu.compactmode:SetHeight(20) menu.compactmode:SetWidth(20)
@@ -188,7 +197,7 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 	menu.unlock:SetHeight(20)
     menu.unlock:SetText'Unlock/Lock'
     menu.unlock:SetFont(STANDARD_TEXT_FONT, 10)
-    menu.unlock:SetPoint('TOPLEFT', menu, 25, -335)
+    menu.unlock:SetPoint('TOPLEFT', menu, 25, -520)
 	--menu.unlock:Disable();
 
 	menu.resetdefault = CreateFrame('Button', 'ufi_resetdefault', menu, 'UIPanelButtonTemplate')
@@ -196,22 +205,74 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 	menu.resetdefault:SetHeight(20)
     menu.resetdefault:SetText'Reset to default'
     menu.resetdefault:SetFont(STANDARD_TEXT_FONT, 10)
-    menu.resetdefault:SetPoint('TOPRIGHT', menu, -25, -335)
+    menu.resetdefault:SetPoint('TOPRIGHT', menu, -25, -520)
 	
+	----------------------------------------------------
+	-- Status text format dropdowns (1 = value/max, 2 = value, 3 = percent, 4 = value (percent))
+	local formatLabels = {'Value / Max', 'Value', 'Percent', 'Value (Percent)'}
+
+	menu.healthformatlabel = menu:CreateFontString(nil, 'OVERLAY', 'GameFontNormalSmall')
+	menu.healthformatlabel:SetPoint('TOPLEFT', menu, 40, -175)
+	menu.healthformatlabel:SetText'Health Text'
+
+	menu.healthformat = CreateFrame('Frame', 'ufi_healthformat', menu, 'UIDropDownMenuTemplate')
+	menu.healthformat:SetPoint('TOPLEFT', menu, 5, -185)
+	UIDropDownMenu_Initialize(menu.healthformat, function()
+		for i = 1, 4 do
+			local info = {}
+			info.text = formatLabels[i]
+			info.value = i
+			info.checked = (UnitFramesImprovedConfig and UnitFramesImprovedConfig.HealthFormat == i)
+			info.func = function()
+				UnitFramesImprovedConfig.HealthFormat = this.value
+				UIDropDownMenu_SetSelectedValue(menu.healthformat, this.value)
+				UIDropDownMenu_SetText(formatLabels[this.value], menu.healthformat)
+				TextStatusBar_UpdateTextString(PlayerFrame.healthbar);
+				TextStatusBar_UpdateTextString(PetFrame.healthbar);
+				if MH3Blizz then MH3Blizz:HealthUpdate() end
+			end
+			UIDropDownMenu_AddButton(info)
+		end
+	end)
+	UIDropDownMenu_SetWidth(90, menu.healthformat)
+
+	menu.powerformatlabel = menu:CreateFontString(nil, 'OVERLAY', 'GameFontNormalSmall')
+	menu.powerformatlabel:SetPoint('TOPLEFT', menu, 215, -175)
+	menu.powerformatlabel:SetText'Resource Text'
+
+	menu.powerformat = CreateFrame('Frame', 'ufi_powerformat', menu, 'UIDropDownMenuTemplate')
+	menu.powerformat:SetPoint('TOPLEFT', menu, 180, -185)
+	UIDropDownMenu_Initialize(menu.powerformat, function()
+		for i = 1, 4 do
+			local info = {}
+			info.text = formatLabels[i]
+			info.value = i
+			info.checked = (UnitFramesImprovedConfig and UnitFramesImprovedConfig.PowerFormat == i)
+			info.func = function()
+				UnitFramesImprovedConfig.PowerFormat = this.value
+				UIDropDownMenu_SetSelectedValue(menu.powerformat, this.value)
+				UIDropDownMenu_SetText(formatLabels[this.value], menu.powerformat)
+				TextStatusBar_UpdateTextString(PlayerFrame.manabar);
+				TextStatusBar_UpdateTextString(PetFrame.manabar);
+				if MH3Blizz then MH3Blizz:PowerUpdate() end
+			end
+			UIDropDownMenu_AddButton(info)
+		end
+	end)
+	UIDropDownMenu_SetWidth(90, menu.powerformat)
 	----------------------------------------------------
 	-- Name Text X Slider
 	menu.nametextX = CreateFrame('Slider', 'ufi_optionsnametextX', menu, 'OptionsSliderTemplate')
-    menu.nametextX:SetWidth(200) 
+    menu.nametextX:SetWidth(200)
 	menu.nametextX:SetHeight(16)
-    menu.nametextX:SetPoint('TOP', menu, 0, -200)
+    menu.nametextX:SetPoint('TOP', menu, 0, -245)
     menu.nametextX:SetMinMaxValues(-40, 40)
     menu.nametextX:SetValue(0)
     menu.nametextX:SetValueStep(1)
     menu.nametextX:SetScript('OnValueChanged', function()
 
         UnitFramesImprovedConfig.NameTextX = menu.nametextX:GetValue();
-		PlayerName:SetPoint("CENTER", PlayerFrameHealthBar, "Center", UnitFramesImprovedConfig.NameTextX, UnitFramesImprovedConfig.NameTextY+5); 
-		TargetName:SetPoint("CENTER", TargetFrameHealthBar, "Center", -UnitFramesImprovedConfig.NameTextX, UnitFramesImprovedConfig.NameTextY+5);  
+		UnitFramesImproved_UpdateNamePos();
     end)
 
     _G[menu.nametextX:GetName()..'Low']:SetText''
@@ -230,10 +291,7 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
     menu.nametextY:SetScript('OnValueChanged', function()
 
         UnitFramesImprovedConfig.NameTextY = menu.nametextY:GetValue();
-		--SetCVar('ufiNameTextY',	menu.nametextX:GetValue());
-
-		PlayerName:SetPoint("CENTER", PlayerFrameHealthBar, "Center", UnitFramesImprovedConfig.NameTextX, UnitFramesImprovedConfig.NameTextY+5); 
-		TargetName:SetPoint("CENTER", TargetFrameHealthBar, "Center", -UnitFramesImprovedConfig.NameTextX, UnitFramesImprovedConfig.NameTextY+5); 
+		UnitFramesImproved_UpdateNamePos();
     end)
 
     _G[menu.nametextY:GetName()..'Low']:SetText''
@@ -245,7 +303,7 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
     menu.nametextfontsize:SetWidth(200) 
 	menu.nametextfontsize:SetHeight(16)
     menu.nametextfontsize:SetPoint('TOP', menu.nametextY, 0, -30)
-    menu.nametextfontsize:SetMinMaxValues(7, 14)
+    menu.nametextfontsize:SetMinMaxValues(7, 20)
     menu.nametextfontsize:SetValue(10)
     menu.nametextfontsize:SetValueStep(1)
     menu.nametextfontsize:SetScript('OnValueChanged', function()
@@ -270,48 +328,113 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
     _G[menu.nametextfontsize:GetName()..'High']:SetText''
     _G[menu.nametextfontsize:GetName()..'Text']:SetText'Name Font Size'
 	-----------------------------------------------------------
-	-- HP/MP Font Size Slider
+	-- HP Font Size Slider
 	menu.hpfontsize = CreateFrame('Slider', 'ufi_optionshpfontsize', menu, 'OptionsSliderTemplate')
-    menu.hpfontsize:SetWidth(200) 
+    menu.hpfontsize:SetWidth(200)
 	menu.hpfontsize:SetHeight(16)
     menu.hpfontsize:SetPoint('TOP', menu.nametextfontsize, 0, -30)
-    menu.hpfontsize:SetMinMaxValues(7, 14)
+    menu.hpfontsize:SetMinMaxValues(7, 20)
     menu.hpfontsize:SetValue(10)
     menu.hpfontsize:SetValueStep(1)
     menu.hpfontsize:SetScript('OnValueChanged', function()
 
         UnitFramesImprovedConfig.HPFontSize = menu.hpfontsize:GetValue();
-
-		--if (GetCVar("ufiNameOutline") == "1") then
-		if UnitFramesImprovedConfig.NameOutline == 1 then
-			PlayerFrameHealthBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE');
-			PlayerFrameManaBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE');
-			MobHealth3BlizzardHealthText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE')
-			MobHealth3BlizzardPowerText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE')
-			if class == 'DRUID' then
-				--PlayerFrame.ExtraManaBar.Text:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE')
-				emtext:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE') --added
-			end
-			PetFrameHealthBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize - 2, 'OUTLINE');
-			PetFrameManaBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize - 2, 'OUTLINE');
-		else
-			PlayerFrameHealthBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize);
-			PlayerFrameManaBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize);
-			MobHealth3BlizzardHealthText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize)
-			MobHealth3BlizzardPowerText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize)
-			if class == 'DRUID' then
-				--PlayerFrame.ExtraManaBar.Text:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize)
-				emtext:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize) --added
-			end
-			PetFrameHealthBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize - 2);
-			PetFrameManaBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize - 2);
-		end
-		
+		UnitFramesImproved_UpdateStatusFonts();
     end)
 
     _G[menu.hpfontsize:GetName()..'Low']:SetText''
     _G[menu.hpfontsize:GetName()..'High']:SetText''
-    _G[menu.hpfontsize:GetName()..'Text']:SetText'HP/MP Font Size'
+    _G[menu.hpfontsize:GetName()..'Text']:SetText'HP Font Size'
+	-----------------------------------------------------------
+	-- Resource (mana/rage/energy) Font Size Slider
+	menu.mpfontsize = CreateFrame('Slider', 'ufi_optionsmpfontsize', menu, 'OptionsSliderTemplate')
+    menu.mpfontsize:SetWidth(200)
+	menu.mpfontsize:SetHeight(16)
+    menu.mpfontsize:SetPoint('TOP', menu.hpfontsize, 0, -30)
+    menu.mpfontsize:SetMinMaxValues(7, 20)
+    menu.mpfontsize:SetValue(10)
+    menu.mpfontsize:SetValueStep(1)
+    menu.mpfontsize:SetScript('OnValueChanged', function()
+
+        UnitFramesImprovedConfig.MPFontSize = menu.mpfontsize:GetValue();
+		UnitFramesImproved_UpdateStatusFonts();
+    end)
+
+    _G[menu.mpfontsize:GetName()..'Low']:SetText''
+    _G[menu.mpfontsize:GetName()..'High']:SetText''
+    _G[menu.mpfontsize:GetName()..'Text']:SetText'Resource Font Size'
+	-----------------------------------------------------------
+	-- Health Text X Slider
+	menu.healthtextX = CreateFrame('Slider', 'ufi_optionshealthtextX', menu, 'OptionsSliderTemplate')
+    menu.healthtextX:SetWidth(200)
+	menu.healthtextX:SetHeight(16)
+    menu.healthtextX:SetPoint('TOP', menu.mpfontsize, 0, -30)
+    menu.healthtextX:SetMinMaxValues(-40, 40)
+    menu.healthtextX:SetValue(0)
+    menu.healthtextX:SetValueStep(1)
+    menu.healthtextX:SetScript('OnValueChanged', function()
+
+        UnitFramesImprovedConfig.HealthTextX = menu.healthtextX:GetValue();
+		UnitFramesImproved_UpdateHealthTextPos();
+    end)
+
+    _G[menu.healthtextX:GetName()..'Low']:SetText''
+    _G[menu.healthtextX:GetName()..'High']:SetText''
+    _G[menu.healthtextX:GetName()..'Text']:SetText'Health position X'
+	-----------------------------------------------------------
+	-- Health Text Y Slider
+	menu.healthtextY = CreateFrame('Slider', 'ufi_optionshealthtextY', menu, 'OptionsSliderTemplate')
+    menu.healthtextY:SetWidth(200)
+	menu.healthtextY:SetHeight(16)
+    menu.healthtextY:SetPoint('TOP', menu.healthtextX, 0, -30)
+    menu.healthtextY:SetMinMaxValues(-40, 40)
+    menu.healthtextY:SetValue(0)
+    menu.healthtextY:SetValueStep(1)
+    menu.healthtextY:SetScript('OnValueChanged', function()
+
+        UnitFramesImprovedConfig.HealthTextY = menu.healthtextY:GetValue();
+		UnitFramesImproved_UpdateHealthTextPos();
+    end)
+
+    _G[menu.healthtextY:GetName()..'Low']:SetText''
+    _G[menu.healthtextY:GetName()..'High']:SetText''
+    _G[menu.healthtextY:GetName()..'Text']:SetText'Health position Y'
+	-----------------------------------------------------------
+	-- Resource Text X Slider
+	menu.powertextX = CreateFrame('Slider', 'ufi_optionspowertextX', menu, 'OptionsSliderTemplate')
+    menu.powertextX:SetWidth(200)
+	menu.powertextX:SetHeight(16)
+    menu.powertextX:SetPoint('TOP', menu.healthtextY, 0, -30)
+    menu.powertextX:SetMinMaxValues(-40, 40)
+    menu.powertextX:SetValue(0)
+    menu.powertextX:SetValueStep(1)
+    menu.powertextX:SetScript('OnValueChanged', function()
+
+        UnitFramesImprovedConfig.PowerTextX = menu.powertextX:GetValue();
+		UnitFramesImproved_UpdatePowerTextPos();
+    end)
+
+    _G[menu.powertextX:GetName()..'Low']:SetText''
+    _G[menu.powertextX:GetName()..'High']:SetText''
+    _G[menu.powertextX:GetName()..'Text']:SetText'Resource position X'
+	-----------------------------------------------------------
+	-- Resource Text Y Slider
+	menu.powertextY = CreateFrame('Slider', 'ufi_optionspowertextY', menu, 'OptionsSliderTemplate')
+    menu.powertextY:SetWidth(200)
+	menu.powertextY:SetHeight(16)
+    menu.powertextY:SetPoint('TOP', menu.powertextX, 0, -30)
+    menu.powertextY:SetMinMaxValues(-40, 40)
+    menu.powertextY:SetValue(0)
+    menu.powertextY:SetValueStep(1)
+    menu.powertextY:SetScript('OnValueChanged', function()
+
+        UnitFramesImprovedConfig.PowerTextY = menu.powertextY:GetValue();
+		UnitFramesImproved_UpdatePowerTextPos();
+    end)
+
+    _G[menu.powertextY:GetName()..'Low']:SetText''
+    _G[menu.powertextY:GetName()..'High']:SetText''
+    _G[menu.powertextY:GetName()..'Text']:SetText'Resource position Y'
 	-----------------------------------------------------------
 	-- OnClick Button functions
 	menu.classportrait:SetScript('OnClick', function()
@@ -357,33 +480,15 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 			TargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize, "OUTLINE");
 			TargetofTargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1, 'OUTLINE');
 			PetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1, "OUTLINE");
-			PlayerFrameHealthBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE');
-			PlayerFrameManaBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE');
-			PetFrameHealthBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize - 2, 'OUTLINE');
-			PetFrameManaBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize - 2, 'OUTLINE');
-			MobHealth3BlizzardHealthText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE')
-			MobHealth3BlizzardPowerText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE')
-			if class == 'DRUID' then
-				emtext:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE')
-			end
-			
-		else 
+		else
 			--SetCVar('ufiNameOutline', 0, false)
 			UnitFramesImprovedConfig.NameOutline = 0;
 			PlayerName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize);
 			TargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize);
 			TargetofTargetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1);
 			PetName:SetFont("Fonts\\FRIZQT__.TTF", UnitFramesImprovedConfig.NameTextFontSize - 1);
-			PlayerFrameHealthBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize);
-			PlayerFrameManaBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize);
-			PetFrameHealthBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize - 2);
-			PetFrameManaBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize - 2);
-			MobHealth3BlizzardHealthText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize)
-			MobHealth3BlizzardPowerText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize) 
-			if class == 'DRUID' then
-				emtext:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize)
-			end
 		end
+		UnitFramesImproved_UpdateStatusFonts();
     end)
 
 	menu.npcclasscolor:SetScript('OnClick', function()
@@ -529,6 +634,16 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 		end
     end)
 
+	menu.hideresource:SetScript('OnClick', function()
+        if this:GetChecked() == 1 then
+			UnitFramesImprovedConfig.HideResourceBar = 1;
+		else
+			UnitFramesImprovedConfig.HideResourceBar = 0;
+		end
+		-- Restyle applies the texture variant, bar sizing and text position
+		UnitFramesImproved_Style_PlayerFrame();
+    end)
+
 	menu.compactmode:SetScript('OnClick', function()
         if this:GetChecked() == 1 then 
 			SetCVar('ufiCompactMode', 1, true)
@@ -537,8 +652,7 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 			UnitFramesImproved_Style_TargetFrame(TargetFrame);
 			UnitFramesImprovedConfig.NameTextX = 0;
 			UnitFramesImprovedConfig.NameTextY = 5;
-			PlayerName:SetPoint("CENTER", PlayerFrameHealthBar, "Center", UnitFramesImprovedConfig.NameTextX, UnitFramesImprovedConfig.NameTextY+5); 
-			TargetName:SetPoint("CENTER", TargetFrameHealthBar, "Center", -UnitFramesImprovedConfig.NameTextX, UnitFramesImprovedConfig.NameTextY+5);  
+			UnitFramesImproved_UpdateNamePos();
 			MH3Blizz_Update_TextPos();
 
 			--reload_request();
@@ -555,8 +669,7 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 			UnitFramesImproved_Style_TargetFrame(TargetFrame);
 			UnitFramesImprovedConfig.NameTextX = 0;
 			UnitFramesImprovedConfig.NameTextY = 0;
-			PlayerName:SetPoint("CENTER", PlayerFrameHealthBar, "Center", UnitFramesImprovedConfig.NameTextX, UnitFramesImprovedConfig.NameTextY+5); 
-			TargetName:SetPoint("CENTER", TargetFrameHealthBar, "Center", -UnitFramesImprovedConfig.NameTextX, UnitFramesImprovedConfig.NameTextY+5);  
+			UnitFramesImproved_UpdateNamePos();
 			MH3Blizz_Update_TextPos();
 
 			--reload_request();
@@ -717,9 +830,15 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 		end
 
 		if (GetCVar("ufiCompactMode") == "1") then
-			menu.compactmode:SetChecked(true) 
-		else 
-			menu.compactmode:SetChecked(false) 
+			menu.compactmode:SetChecked(true)
+		else
+			menu.compactmode:SetChecked(false)
+		end
+
+		if UnitFramesImprovedConfig.HideResourceBar == 1 then
+			menu.hideresource:SetChecked(true)
+		else
+			menu.hideresource:SetChecked(false)
 		end
 
 		if UnitFramesImprovedConfig.NameTextX then
@@ -744,12 +863,48 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 
 		if UnitFramesImprovedConfig.HPFontSize then
 			menu.hpfontsize:SetValue(UnitFramesImprovedConfig.HPFontSize)
-		else 
+		else
 			menu.hpfontsize:SetValue(10)
 		end
 
-		PlayerName:SetPoint("CENTER", PlayerFrameHealthBar, "Center", UnitFramesImprovedConfig.NameTextX, UnitFramesImprovedConfig.NameTextY+5);
-		TargetName:SetPoint("CENTER", TargetFrameHealthBar, "Center", -UnitFramesImprovedConfig.NameTextX, UnitFramesImprovedConfig.NameTextY+5); 
+		if UnitFramesImprovedConfig.MPFontSize then
+			menu.mpfontsize:SetValue(UnitFramesImprovedConfig.MPFontSize)
+		else
+			menu.mpfontsize:SetValue(10)
+		end
+
+		if UnitFramesImprovedConfig.HealthTextX then
+			menu.healthtextX:SetValue(UnitFramesImprovedConfig.HealthTextX)
+		else
+			menu.healthtextX:SetValue(0)
+		end
+
+		if UnitFramesImprovedConfig.HealthTextY then
+			menu.healthtextY:SetValue(UnitFramesImprovedConfig.HealthTextY)
+		else
+			menu.healthtextY:SetValue(0)
+		end
+
+		if UnitFramesImprovedConfig.PowerTextX then
+			menu.powertextX:SetValue(UnitFramesImprovedConfig.PowerTextX)
+		else
+			menu.powertextX:SetValue(0)
+		end
+
+		if UnitFramesImprovedConfig.PowerTextY then
+			menu.powertextY:SetValue(UnitFramesImprovedConfig.PowerTextY)
+		else
+			menu.powertextY:SetValue(0)
+		end
+
+		UIDropDownMenu_SetSelectedValue(menu.healthformat, UnitFramesImprovedConfig.HealthFormat or 1)
+		UIDropDownMenu_SetText(formatLabels[UnitFramesImprovedConfig.HealthFormat or 1], menu.healthformat)
+		UIDropDownMenu_SetSelectedValue(menu.powerformat, UnitFramesImprovedConfig.PowerFormat or 1)
+		UIDropDownMenu_SetText(formatLabels[UnitFramesImprovedConfig.PowerFormat or 1], menu.powerformat)
+
+		UnitFramesImproved_UpdateHealthTextPos();
+		UnitFramesImproved_UpdatePowerTextPos();
+		UnitFramesImproved_UpdateNamePos();
 
 		if UnitFramesImprovedConfig.NameOutline == 1 then
 		--if (GetCVar("ufiNameOutline") == "1") then
@@ -777,24 +932,7 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 			_G[menu.colorsbtext:GetName()..'Text']:SetText'|cffff6c6cmodUI locked|r'
 			_G[menu.healthtexture:GetName()..'Text']:SetText'|cffff6c6cmodUI locked|r'
 		else
-			--if (GetCVar("ufiNameOutline") == "1") then
-			if UnitFramesImprovedConfig.NameOutline == 1 then
-				PlayerFrameHealthBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE');
-				PlayerFrameManaBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE');
-				if class == 'DRUID' then
-					emtext:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize, 'OUTLINE')
-				end
-				PetFrameHealthBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize - 2, 'OUTLINE');
-				PetFrameManaBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize - 2, 'OUTLINE');
-			else
-				PlayerFrameHealthBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize);
-				PlayerFrameManaBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize);
-				if class == 'DRUID' then
-					emtext:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize);
-				end
-				PetFrameHealthBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize - 2);
-				PetFrameManaBarText:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.HPFontSize - 2);
-			end
+			UnitFramesImproved_UpdateStatusFonts();
 			PlayerFrameHealthBarText:SetJustifyV'MIDDLE'
 			PlayerFrameManaBarText:SetJustifyV'MIDDLE'
 			PetFrameHealthBarText:SetJustifyV'MIDDLE'

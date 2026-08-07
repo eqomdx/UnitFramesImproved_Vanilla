@@ -27,7 +27,6 @@ function UnitFramesImproved_Default_Options()
 	if not UnitFramesImprovedConfig.NameOutline			then	UnitFramesImprovedConfig.NameOutline		= 1		end
 	if not UnitFramesImprovedConfig.NPCClassColor		then	UnitFramesImprovedConfig.NPCClassColor		= 0		end
 	if not UnitFramesImprovedConfig.PlayerClassColor	then	UnitFramesImprovedConfig.PlayerClassColor	= 1		end
-	if not UnitFramesImprovedConfig.Percentage			then	UnitFramesImprovedConfig.Percentage			= 0		end
 	if not UnitFramesImprovedConfig.TrueFormat			then	UnitFramesImprovedConfig.TrueFormat			= 0		end
 	if not UnitFramesImprovedConfig.HidePetText			then	UnitFramesImprovedConfig.HidePetText		= 1		end
 	if not UnitFramesImprovedConfig.HealthTexture		then	UnitFramesImprovedConfig.HealthTexture		= 0		end
@@ -57,7 +56,6 @@ function UnitFramesImproved_Reset_Options()
 	UnitFramesImprovedConfig.NameOutline		= 1
 	UnitFramesImprovedConfig.NPCClassColor		= 0
 	UnitFramesImprovedConfig.PlayerClassColor	= 1
-	UnitFramesImprovedConfig.Percentage			= 0
 	UnitFramesImprovedConfig.TrueFormat			= 0
 	UnitFramesImprovedConfig.HidePetText		= 1
 	UnitFramesImprovedConfig.HealthTexture		= 0
@@ -101,8 +99,6 @@ function UnitFramesImproved_Vanilla_OnLoad()
 		SetCVar('ufiDarkMode', 0, false)
 		--SetCVar('ufiPlayerClassColor', 1, true)
 		UnitFramesImprovedConfig.PlayerClassColor = 1;
-		--SetCVar('ufiPercentage', 0, false)
-		UnitFramesImprovedConfig.Percentage	= 0;
 		--SetCVar('ufiHealthTexture', 1, true)
 		UnitFramesImprovedConfig.HealthTexture = 1;
 		--SetCVar('ufiColoredSbText', 0, false)
@@ -317,9 +313,9 @@ function UnitFramesImproved_UpdateResourceBar()
 		else
 			PlayerFrameHealthBar:SetHeight(29 + manaHeight);
 		end
-		-- 1px past the slot on each side, to cover the art's inner indent
-		PlayerFrameHealthBar:SetWidth(121);
-		PlayerFrameHealthBar:SetPoint("TOPLEFT", 105, -22);
+		-- 2px past the slot on each side, to cover the art's inner indent
+		PlayerFrameHealthBar:SetWidth(123);
+		PlayerFrameHealthBar:SetPoint("TOPLEFT", 104, -22);
 	else
 		PlayerFrameManaBar:SetScript('OnShow', nil)
 		PlayerFrameManaBar:Show();
@@ -459,17 +455,9 @@ function ufi_FormatStatusText(v, max, format)
 	elseif format == 4 then
 		return true_format(v)..' ('..percent..'%)'
 	elseif format == 2 then
-		if UnitFramesImprovedConfig.Percentage == 1 then
-			return true_format(v).. ' \226\128\148 ' ..percent..'%'
-		else
-			return true_format(v)
-		end
+		return true_format(v)
 	else
-		if UnitFramesImprovedConfig.Percentage == 1 then
-			return true_format(v)..'/'..true_format(max).. ' \226\128\148 ' ..percent..'%'
-		else
-			return true_format(v)..'/'..true_format(max)
-		end
+		return true_format(v)..'/'..true_format(max)
 	end
 end
 

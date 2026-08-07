@@ -109,19 +109,10 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
     _G[menu.playerclasscolor:GetName()..'Text']:SetPoint('LEFT', menu.playerclasscolor, 'RIGHT', 4, 0)
     _G[menu.playerclasscolor:GetName()..'Text']:SetText'Player Class Color'
 	----------------------------------------------------
-	--Percentage checkbutton
-	menu.percentage = CreateFrame('CheckButton', 'ufi_percentage', menu, 'UICheckButtonTemplate')
-    menu.percentage:SetHeight(20) menu.percentage:SetWidth(20)
-    menu.percentage:SetPoint('TOPLEFT', menu, 120, -120)
-	_G[menu.percentage:GetName()..'Text']:SetJustifyH'LEFT'
-    _G[menu.percentage:GetName()..'Text']:SetWidth(270)
-    _G[menu.percentage:GetName()..'Text']:SetPoint('LEFT', menu.percentage, 'RIGHT', 4, 0)
-    _G[menu.percentage:GetName()..'Text']:SetText'Show Percentages'
-	----------------------------------------------------
 	--Colored Statusbar Text
 	menu.colorsbtext = CreateFrame('CheckButton', 'ufi_colorsbtext', menu, 'UICheckButtonTemplate')
     menu.colorsbtext:SetHeight(20) menu.colorsbtext:SetWidth(20)
-    menu.colorsbtext:SetPoint('TOPLEFT', menu, 120, -140)
+    menu.colorsbtext:SetPoint('TOPLEFT', menu, 120, -120)
 	_G[menu.colorsbtext:GetName()..'Text']:SetJustifyH'LEFT'
     _G[menu.colorsbtext:GetName()..'Text']:SetWidth(270)
     _G[menu.colorsbtext:GetName()..'Text']:SetPoint('LEFT', menu.colorsbtext, 'RIGHT', 4, 0)
@@ -184,7 +175,7 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 	--Compact mode checkbutton
 	menu.compactmode = CreateFrame('CheckButton', 'ufi_compactmode', menu, 'UICheckButtonTemplate')
     menu.compactmode:SetHeight(20) menu.compactmode:SetWidth(20)
-    menu.compactmode:SetPoint('TOPLEFT', menu, 120, -160)
+    menu.compactmode:SetPoint('TOPLEFT', menu, 120, -140)
 	_G[menu.compactmode:GetName()..'Text']:SetJustifyH'LEFT'
     _G[menu.compactmode:GetName()..'Text']:SetWidth(270)
     _G[menu.compactmode:GetName()..'Text']:SetPoint('LEFT', menu.compactmode, 'RIGHT', 4, 0)
@@ -457,28 +448,6 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 		end
     end)
 
-	menu.percentage:SetScript('OnClick', function()
-        if this:GetChecked() == 1 then 
-			--SetCVar('ufiPercentage', 1, true)
-			UnitFramesImprovedConfig.Percentage = 1;
-			TextStatusBar_UpdateTextString(PlayerFrame.healthbar);
-			TextStatusBar_UpdateTextString(PlayerFrame.manabar);
-			TextStatusBar_UpdateTextString(PetFrame.healthbar);
-			TextStatusBar_UpdateTextString(PetFrame.manabar);
-			MH3Blizz:HealthUpdate();
-			MH3Blizz:PowerUpdate();
-		else 
-			--SetCVar('ufiPercentage', 0, false)
-			UnitFramesImprovedConfig.Percentage = 0;
-			TextStatusBar_UpdateTextString(PlayerFrame.healthbar);
-			TextStatusBar_UpdateTextString(PlayerFrame.manabar);
-			TextStatusBar_UpdateTextString(PetFrame.healthbar);
-			TextStatusBar_UpdateTextString(PetFrame.manabar);
-			MH3Blizz:HealthUpdate();
-			MH3Blizz:PowerUpdate();
-		end
-    end)
-
 	menu.colorsbtext:SetScript('OnClick', function()
         if this:GetChecked() == 1 then 
 			--SetCVar('ufiColoredSbText', 1, true)
@@ -723,13 +692,6 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 			menu.playerclasscolor:SetChecked(false) 
 		end
 
-		if UnitFramesImprovedConfig.Percentage == 1 then 
-		--if (GetCVar("ufiPercentage") == "1") then
-			menu.percentage:SetChecked(true) 
-		else 
-			menu.percentage:SetChecked(false) 
-		end
-
 		--if (GetCVar("ufiColoredSbText") == "1") then
 		if UnitFramesImprovedConfig.ColoredSbText == 1 then
 			menu.colorsbtext:SetChecked(true) 
@@ -857,12 +819,10 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 			menu.darkmode:Disable();
 			menu.unlock:Disable();
 			menu.playerclasscolor:Disable();
-			menu.percentage:Disable();
 			menu.healthtexture:Disable();
 			menu.colorsbtext:Disable();
 			_G[menu.darkmode:GetName()..'Text']:SetText'|cffff6c6cmodUI locked|r'
 			_G[menu.playerclasscolor:GetName()..'Text']:SetText'|cffff6c6cmodUI locked|r'
-			_G[menu.percentage:GetName()..'Text']:SetText'|cffff6c6cmodUI locked|r'
 			_G[menu.colorsbtext:GetName()..'Text']:SetText'|cffff6c6cmodUI locked|r'
 			_G[menu.healthtexture:GetName()..'Text']:SetText'|cffff6c6cmodUI locked|r'
 		else

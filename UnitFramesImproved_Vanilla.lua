@@ -13,6 +13,30 @@ ufi_modui = false;
 FLAT_TEXTURE   = [[Interface\AddOns\UnitFramesImproved_Vanilla\Textures\name.tga]]
 ORIG_TEXTURE   = [[Interface\TargetingFrame\UI-StatusBar.blp]]
 
+-- Selectable statusbar textures. Saved by id, so the list can be reordered
+-- or extended without invalidating anyone's setting.
+UFI_STATUSBAR_TEXTURES = {
+	{ id = 'blizzard',    label = 'Blizzard',    path = ORIG_TEXTURE },
+	{ id = 'flat',        label = 'Flat',        path = FLAT_TEXTURE },
+	{ id = 'elvui',       label = 'ElvUI',       path = [[Interface\AddOns\UnitFramesImproved_Vanilla\Textures\elvui.tga]] },
+	{ id = 'gradient',    label = 'Gradient',    path = [[Interface\AddOns\UnitFramesImproved_Vanilla\Textures\gradient.tga]] },
+	{ id = 'shaguplates', label = 'ShaguPlates', path = [[Interface\AddOns\UnitFramesImproved_Vanilla\Textures\shaguplates.tga]] },
+	{ id = 'striped',     label = 'Striped',     path = [[Interface\AddOns\UnitFramesImproved_Vanilla\Textures\striped.tga]] },
+	{ id = 'tukui',       label = 'TukUI',       path = [[Interface\AddOns\UnitFramesImproved_Vanilla\Textures\tukui.tga]] },
+}
+
+-- Returns the path and label for the configured texture, falling back to
+-- Blizzard's if the saved id is unknown
+function UnitFramesImproved_GetStatusBarTexture()
+	local id = UnitFramesImprovedConfig and UnitFramesImprovedConfig.StatusBarTexture
+	for _, t in ipairs(UFI_STATUSBAR_TEXTURES) do
+		if t.id == id then
+			return t.path, t.label
+		end
+	end
+	return ORIG_TEXTURE, 'Blizzard'
+end
+
 function UnitFramesImproved_Default_Options()
 	
 	RegisterCVar('ufiClassPortrait',	1, true)	-- must be CVar
@@ -29,7 +53,14 @@ function UnitFramesImproved_Default_Options()
 	if not UnitFramesImprovedConfig.PlayerClassColor	then	UnitFramesImprovedConfig.PlayerClassColor	= 1		end
 	if not UnitFramesImprovedConfig.TrueFormat			then	UnitFramesImprovedConfig.TrueFormat			= 0		end
 	if not UnitFramesImprovedConfig.HidePetText			then	UnitFramesImprovedConfig.HidePetText		= 1		end
-	if not UnitFramesImprovedConfig.HealthTexture		then	UnitFramesImprovedConfig.HealthTexture		= 0		end
+	-- Migrate the old Flat Statusbars toggle to the texture selection
+	if not UnitFramesImprovedConfig.StatusBarTexture then
+		if UnitFramesImprovedConfig.HealthTexture == 1 then
+			UnitFramesImprovedConfig.StatusBarTexture = 'flat'
+		else
+			UnitFramesImprovedConfig.StatusBarTexture = 'blizzard'
+		end
+	end
 	if not UnitFramesImprovedConfig.StatusGlow			then	UnitFramesImprovedConfig.StatusGlow			= 0		end
 	if not UnitFramesImprovedConfig.ColoredSbText		then	UnitFramesImprovedConfig.ColoredSbText		= 1		end
 	--------
@@ -58,7 +89,7 @@ function UnitFramesImproved_Reset_Options()
 	UnitFramesImprovedConfig.PlayerClassColor	= 1
 	UnitFramesImprovedConfig.TrueFormat			= 0
 	UnitFramesImprovedConfig.HidePetText		= 1
-	UnitFramesImprovedConfig.HealthTexture		= 0
+	UnitFramesImprovedConfig.StatusBarTexture	= 'blizzard'
 	UnitFramesImprovedConfig.StatusGlow			= 0
 	UnitFramesImprovedConfig.ColoredSbText		= 1
 	-------
@@ -99,8 +130,7 @@ function UnitFramesImproved_Vanilla_OnLoad()
 		SetCVar('ufiDarkMode', 0, false)
 		--SetCVar('ufiPlayerClassColor', 1, true)
 		UnitFramesImprovedConfig.PlayerClassColor = 1;
-		--SetCVar('ufiHealthTexture', 1, true)
-		UnitFramesImprovedConfig.HealthTexture = 1;
+		UnitFramesImprovedConfig.StatusBarTexture = 'flat';
 		--SetCVar('ufiColoredSbText', 0, false)
 		UnitFramesImprovedConfig.ColoredSbText = 0;
 		SetCVar('ufiImprovedPet', 0, false)
@@ -113,11 +143,7 @@ function UnitFramesImproved_Vanilla_OnLoad()
 	UnitFramesImproved_Style_TargetOfTargetFrame();
 	UnitFramesImproved_Style_PetFrame();
 
-	--Flat Healthbar texture if set in config
-	if UnitFramesImprovedConfig.HealthTexture == 1 then
-	--if GetCVar"ufiHealthTexture" == "1" then
-		UnitFramesImproved_HealthBarTexture(FLAT_TEXTURE);
-	end
+	UnitFramesImproved_HealthBarTexture((UnitFramesImproved_GetStatusBarTexture()));
 	if GetCVar'ufiClassPortrait' == '1' then
 		UnitFramesImproved_ClassPortraits();
 	end
@@ -156,6 +182,11 @@ function UnitFramesImproved_HealthBarTexture(NAME_TEXTURE)
 	PetFrameManaBar:SetStatusBarTexture(NAME_TEXTURE)
 	TargetofTargetHealthBar:SetStatusBarTexture(NAME_TEXTURE)
 	TargetofTargetManaBar:SetStatusBarTexture(NAME_TEXTURE)
+
+	-- Druid shapeshift mana bar, only present for druids
+	if PlayerFrame.ExtraManaBar then
+		PlayerFrame.ExtraManaBar:SetStatusBarTexture(NAME_TEXTURE)
+	end
 
 	--PartyMemberFrame1HealthBar:SetStatusBarTexture(NAME_TEXTURE);
 	--PartyMemberFrame1ManaBar:SetStatusBarTexture(NAME_TEXTURE);

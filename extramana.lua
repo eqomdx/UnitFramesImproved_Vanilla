@@ -37,7 +37,8 @@ emtext:SetTextColor(.6, .65, 1) -- added
 --ExtraManaBarText:SetFrameLevel(5);
 
 --PlayerFrame.ExtraManaBar:SetStatusBarTexture(TEXTURE)
-PlayerFrame.ExtraManaBar:SetStatusBarTexture(ORIG_TEXTURE)
+-- extra parens: the getter returns path AND label, only the path is wanted here
+PlayerFrame.ExtraManaBar:SetStatusBarTexture((UnitFramesImproved_GetStatusBarTexture()))
 PlayerFrame.ExtraManaBar:SetStatusBarColor(ManaBarColor[0].r, ManaBarColor[0].g, ManaBarColor[0].b)
 PlayerFrame.ExtraManaBar:SetBackdrop(BACKDROP)
 PlayerFrame.ExtraManaBar:SetBackdropColor(0, 0, 0)

@@ -2,7 +2,7 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 	
 	local _, class = UnitClass'player'
 
-    menu:SetWidth(360) menu:SetHeight(555)
+    menu:SetWidth(360) menu:SetHeight(570)
     menu:SetPoint('CENTER', UIParent)
     menu:SetBackdrop({bgFile   = [[Interface\Tooltips\UI-Tooltip-Background]],
                       edgeFile = [[Interface\DialogFrame\UI-DialogBox-Border]],
@@ -33,12 +33,12 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
     menu.reload:SetWidth(100) menu.reload:SetHeight(20)
     menu.reload:SetText'Reload UI'
     menu.reload:SetFont(STANDARD_TEXT_FONT, 10)
-    menu.reload:SetPoint('TOP', menu, 0, -575)
+    menu.reload:SetPoint('TOP', menu, 0, -590)
     menu.reload:Hide()
 
 	function reload_request()
 		menu.reload:Show();
-		menu:SetHeight(635);
+		menu:SetHeight(650);
 	end
 
 	menu.reload.description = menu.reload:CreateFontString(nil, 'OVERLAY', 'GameFontNormal')
@@ -136,19 +136,10 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
     _G[menu.hidepettext:GetName()..'Text']:SetPoint('LEFT', menu.hidepettext, 'RIGHT', 4, 0)
     _G[menu.hidepettext:GetName()..'Text']:SetText'Hide Pet Text'
 	----------------------------------------------------
-	--Flat Statusbars checkbutton
-	menu.healthtexture = CreateFrame('CheckButton', 'ufi_healthtexture', menu, 'UICheckButtonTemplate')
-    menu.healthtexture:SetHeight(20) menu.healthtexture:SetWidth(20)
-    menu.healthtexture:SetPoint('TOPLEFT', menu, 240, -120)
-	_G[menu.healthtexture:GetName()..'Text']:SetJustifyH'LEFT'
-    _G[menu.healthtexture:GetName()..'Text']:SetWidth(270)
-    _G[menu.healthtexture:GetName()..'Text']:SetPoint('LEFT', menu.healthtexture, 'RIGHT', 4, 0)
-    _G[menu.healthtexture:GetName()..'Text']:SetText'Flat Statusbars'
-	----------------------------------------------------
 	--Improved Pet Frame
 	menu.improvedpet = CreateFrame('CheckButton', 'ufi_improvedpet', menu, 'UICheckButtonTemplate')
     menu.improvedpet:SetHeight(20) menu.improvedpet:SetWidth(20)
-    menu.improvedpet:SetPoint('TOPLEFT', menu, 240, -140)
+    menu.improvedpet:SetPoint('TOPLEFT', menu, 240, -120)
 	_G[menu.improvedpet:GetName()..'Text']:SetJustifyH'LEFT'
     _G[menu.improvedpet:GetName()..'Text']:SetWidth(270)
     _G[menu.improvedpet:GetName()..'Text']:SetPoint('LEFT', menu.improvedpet, 'RIGHT', 4, 0)
@@ -166,7 +157,7 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 	--Hide Resource Bar checkbutton
 	menu.hideresource = CreateFrame('CheckButton', 'ufi_hideresource', menu, 'UICheckButtonTemplate')
     menu.hideresource:SetHeight(20) menu.hideresource:SetWidth(20)
-    menu.hideresource:SetPoint('TOPLEFT', menu, 240, -160)
+    menu.hideresource:SetPoint('TOPLEFT', menu, 240, -140)
 	_G[menu.hideresource:GetName()..'Text']:SetJustifyH'LEFT'
     _G[menu.hideresource:GetName()..'Text']:SetWidth(270)
     _G[menu.hideresource:GetName()..'Text']:SetPoint('LEFT', menu.hideresource, 'RIGHT', 4, 0)
@@ -188,7 +179,7 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 	menu.unlock:SetHeight(20)
     menu.unlock:SetText'Unlock/Lock'
     menu.unlock:SetFont(STANDARD_TEXT_FONT, 10)
-    menu.unlock:SetPoint('TOPLEFT', menu, 25, -520)
+    menu.unlock:SetPoint('TOPLEFT', menu, 25, -535)
 	--menu.unlock:Disable();
 
 	menu.resetdefault = CreateFrame('Button', 'ufi_resetdefault', menu, 'UIPanelButtonTemplate')
@@ -196,18 +187,18 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 	menu.resetdefault:SetHeight(20)
     menu.resetdefault:SetText'Reset to default'
     menu.resetdefault:SetFont(STANDARD_TEXT_FONT, 10)
-    menu.resetdefault:SetPoint('TOPRIGHT', menu, -25, -520)
+    menu.resetdefault:SetPoint('TOPRIGHT', menu, -25, -535)
 	
 	----------------------------------------------------
 	-- Status text format dropdowns (1 = value/max, 2 = value, 3 = percent, 4 = value (percent))
 	local formatLabels = {'Value / Max', 'Value', 'Percent', 'Value (Percent)'}
 
 	menu.healthformatlabel = menu:CreateFontString(nil, 'OVERLAY', 'GameFontNormalSmall')
-	menu.healthformatlabel:SetPoint('TOPLEFT', menu, 40, -175)
+	menu.healthformatlabel:SetPoint('TOPLEFT', menu, 40, -155)
 	menu.healthformatlabel:SetText'Health Text'
 
 	menu.healthformat = CreateFrame('Frame', 'ufi_healthformat', menu, 'UIDropDownMenuTemplate')
-	menu.healthformat:SetPoint('TOPLEFT', menu, 5, -185)
+	menu.healthformat:SetPoint('TOPLEFT', menu, 5, -165)
 	UIDropDownMenu_Initialize(menu.healthformat, function()
 		for i = 1, 4 do
 			local info = {}
@@ -228,11 +219,11 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 	UIDropDownMenu_SetWidth(90, menu.healthformat)
 
 	menu.powerformatlabel = menu:CreateFontString(nil, 'OVERLAY', 'GameFontNormalSmall')
-	menu.powerformatlabel:SetPoint('TOPLEFT', menu, 215, -175)
+	menu.powerformatlabel:SetPoint('TOPLEFT', menu, 215, -155)
 	menu.powerformatlabel:SetText'Resource Text'
 
 	menu.powerformat = CreateFrame('Frame', 'ufi_powerformat', menu, 'UIDropDownMenuTemplate')
-	menu.powerformat:SetPoint('TOPLEFT', menu, 180, -185)
+	menu.powerformat:SetPoint('TOPLEFT', menu, 180, -165)
 	UIDropDownMenu_Initialize(menu.powerformat, function()
 		for i = 1, 4 do
 			local info = {}
@@ -251,6 +242,31 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 		end
 	end)
 	UIDropDownMenu_SetWidth(90, menu.powerformat)
+
+	-- Statusbar texture, applied to every unit frame bar
+	menu.texturelabel = menu:CreateFontString(nil, 'OVERLAY', 'GameFontNormalSmall')
+	menu.texturelabel:SetPoint('TOPLEFT', menu, 40, -195)
+	menu.texturelabel:SetText'Statusbar Texture'
+
+	menu.texture = CreateFrame('Frame', 'ufi_texture', menu, 'UIDropDownMenuTemplate')
+	menu.texture:SetPoint('TOPLEFT', menu, 5, -205)
+	UIDropDownMenu_Initialize(menu.texture, function()
+		for _, t in ipairs(UFI_STATUSBAR_TEXTURES) do
+			local info = {}
+			info.text = t.label
+			info.value = t.id
+			info.checked = (UnitFramesImprovedConfig and UnitFramesImprovedConfig.StatusBarTexture == t.id)
+			info.func = function()
+				UnitFramesImprovedConfig.StatusBarTexture = this.value
+				local path, label = UnitFramesImproved_GetStatusBarTexture()
+				UIDropDownMenu_SetSelectedValue(menu.texture, this.value)
+				UIDropDownMenu_SetText(label, menu.texture)
+				UnitFramesImproved_HealthBarTexture(path)
+			end
+			UIDropDownMenu_AddButton(info)
+		end
+	end)
+	UIDropDownMenu_SetWidth(130, menu.texture)
 	----------------------------------------------------
 	-- Sliders, each paired with an edit box for typing an exact value.
 	-- Grouped name / health / resource, each as X, Y, size.
@@ -265,7 +281,7 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 		if prev then
 			s:SetPoint('TOP', prev, 'TOP', 0, -30)
 		else
-			s:SetPoint('TOP', menu, -18, -245)
+			s:SetPoint('TOP', menu, -18, -260)
 		end
 		s:SetMinMaxValues(minv, maxv)
 		s:SetValueStep(1)
@@ -510,18 +526,6 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 		end
     end)
 
-	menu.healthtexture:SetScript('OnClick', function()
-        if this:GetChecked() == 1 then 
-			--SetCVar('ufiHealthTexture', 1, true)
-			UnitFramesImprovedConfig.HealthTexture = 1;
-			UnitFramesImproved_HealthBarTexture(FLAT_TEXTURE);
-		else 
-			--SetCVar('ufiHealthTexture', 0, false)
-			UnitFramesImprovedConfig.HealthTexture = 0;
-			UnitFramesImproved_HealthBarTexture(ORIG_TEXTURE);
-		end
-    end)
-
 	menu.improvedpet:SetScript('OnClick', function()
         if this:GetChecked() == 1 then 
 			SetCVar('ufiImprovedPet', 1, true)
@@ -713,13 +717,6 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 			menu.hidepettext:SetChecked(false) 
 		end
 
-		if UnitFramesImprovedConfig.HealthTexture == 1 then
-		--if (GetCVar("ufiHealthTexture") == "1") then
-			menu.healthtexture:SetChecked(true) 
-		else 
-			menu.healthtexture:SetChecked(false) 
-		end
-
 		if (GetCVar("ufiImprovedPet") == "1") then
 			menu.improvedpet:SetChecked(true) 
 		else 
@@ -808,6 +805,10 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 		UIDropDownMenu_SetSelectedValue(menu.powerformat, UnitFramesImprovedConfig.PowerFormat or 1)
 		UIDropDownMenu_SetText(formatLabels[UnitFramesImprovedConfig.PowerFormat or 1], menu.powerformat)
 
+		local texPath, texLabel = UnitFramesImproved_GetStatusBarTexture()
+		UIDropDownMenu_SetSelectedValue(menu.texture, UnitFramesImprovedConfig.StatusBarTexture)
+		UIDropDownMenu_SetText(texLabel, menu.texture)
+
 		ufi_RefreshSliderBoxes();
 
 		UnitFramesImproved_UpdateHealthTextPos();
@@ -819,12 +820,13 @@ local menu = CreateFrame('Frame', 'ufi_options', UIParent)
 			menu.darkmode:Disable();
 			menu.unlock:Disable();
 			menu.playerclasscolor:Disable();
-			menu.healthtexture:Disable();
 			menu.colorsbtext:Disable();
+			if UIDropDownMenu_DisableDropDown then
+				UIDropDownMenu_DisableDropDown(menu.texture);
+			end
 			_G[menu.darkmode:GetName()..'Text']:SetText'|cffff6c6cmodUI locked|r'
 			_G[menu.playerclasscolor:GetName()..'Text']:SetText'|cffff6c6cmodUI locked|r'
 			_G[menu.colorsbtext:GetName()..'Text']:SetText'|cffff6c6cmodUI locked|r'
-			_G[menu.healthtexture:GetName()..'Text']:SetText'|cffff6c6cmodUI locked|r'
 		else
 			UnitFramesImproved_UpdateStatusFonts();
 			PlayerFrameHealthBarText:SetJustifyV'MIDDLE'

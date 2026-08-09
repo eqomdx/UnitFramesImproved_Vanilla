@@ -4,15 +4,15 @@
 	local uValue = 1
 
     local move = function()
-		if ufi_modui == true then return end;
+		if uf_modui == true then return end;
         for _, v in pairs ({MobHealth3BlizzardHealthText, MobHealth3BlizzardPowerText}) do
 			-- Power text uses the independent resource font size
-			local size = UnitFramesImprovedConfig.HPFontSize
+			local size = UnitFramesConfig.HPFontSize
 			if v:GetName() == 'MobHealth3BlizzardPowerText' then
-				size = UnitFramesImprovedConfig.MPFontSize or size
+				size = UnitFramesConfig.MPFontSize or size
 			end
-			if UnitFramesImprovedConfig.NameOutline == 1 then
-			--if (GetCVar("ufiNameOutline") == "1") then
+			if UnitFramesConfig.NameOutline == 1 then
+			--if (GetCVar("ufNameOutline") == "1") then
 				v:SetFont(STANDARD_TEXT_FONT, size, 'OUTLINE')
 			else
 				v:SetFont(STANDARD_TEXT_FONT, size)
@@ -31,7 +31,7 @@
     end
 
     function MH3Blizz:HealthUpdate()
-		if ufi_modui == true then return end;
+		if uf_modui == true then return end;
         local v, max  = MobHealth3:GetUnitHealth('target', UnitHealth'target', UnitHealthMax'target')
         local percent = math.floor(v/max*100)
         local string  = MobHealth3BlizzardHealthText
@@ -44,20 +44,20 @@
 
 		-- FOR COLOR CHANGING HP 
         --string:SetTextColor(.05, 1, 0)
-		--if (GetCVar("ufiColoredSbText") == "1") then
-		if UnitFramesImprovedConfig.ColoredSbText == 1 then
+		--if (GetCVar("ufColoredSbText") == "1") then
+		if UnitFramesConfig.ColoredSbText == 1 then
 			gradient(v, string, 0, max)
 		end
 
         if uBoth == 1 then
-			local fmt = UnitFramesImprovedConfig.HealthFormat or 1
+			local fmt = UnitFramesConfig.HealthFormat or 1
             if fmt == 5 then
                 string:SetText('')
             elseif max == 100 then
                 -- MobHealth only knows a percentage for this unit
                 string:SetText(percent..'%')
             else
-				string:SetText(ufi_FormatStatusText(v, max, fmt))
+				string:SetText(uf_FormatStatusText(v, max, fmt))
             end
         elseif uValue  == 1 and uBoth == 0 then
             local logic = MH3BlizzConfig.healthPerc and v <= 100 and percent == v
@@ -70,7 +70,7 @@
 
     function MH3Blizz:PowerUpdate()
 	
-		if ufi_modui == true then return end;
+		if uf_modui == true then return end;
         local _, class = UnitClass'target'
 		local pp	   = UnitPowerType'target'
         local v, max   = UnitMana'target', UnitManaMax'target'
@@ -82,8 +82,8 @@
         if MH3BlizzConfig.powerAbs then v = math.floor(v) end
 
 		-- FOR COLOR CHANGING MP
-		--if (GetCVar("ufiColoredSbText") == "1") then
-		if UnitFramesImprovedConfig.ColoredSbText == 1 then
+		--if (GetCVar("ufColoredSbText") == "1") then
+		if UnitFramesConfig.ColoredSbText == 1 then
             if class == 'ROGUE' or (class == 'DRUID' and pp == 3) then
                 string:SetTextColor(250/255, 240/255, 200/255)
             elseif class == 'WARRIOR' or (class == 'DRUID' and pp == 1) then
@@ -94,7 +94,7 @@
 		end
         
         if uBoth == 1 then
-			string:SetText(ufi_FormatStatusText(v, max, UnitFramesImprovedConfig.PowerFormat or 1))
+			string:SetText(uf_FormatStatusText(v, max, UnitFramesConfig.PowerFormat or 1))
         elseif uValue  == 1 and uBoth == 0 then
             local logic = MH3BlizzConfig.powerPerc and v <= 100 and percent == v and class ~= 'ROGUE'
             local t = logic and true_format(v)..'%' or true_format(v)

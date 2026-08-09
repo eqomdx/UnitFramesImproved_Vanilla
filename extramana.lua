@@ -7,7 +7,7 @@
 local _, class = UnitClass'player'
 if class ~= 'DRUID' then return end
 
-local TEXTURE       = [[Interface\AddOns\UnitFramesImproved_Vanilla\Textures\sb.tga]]
+local TEXTURE       = [[Interface\AddOns\EquadisUnitFrames\Textures\sb.tga]]
 local BACKDROP      = {bgFile = [[Interface\Tooltips\UI-Tooltip-Background]],}
 local DruidManaLib  = AceLibrary'DruidManaLib-1.0'
 --local DruidManaLib  = AceLibrary'LibDruidMana-1.0'
@@ -38,7 +38,7 @@ emtext:SetTextColor(.6, .65, 1) -- added
 
 --PlayerFrame.ExtraManaBar:SetStatusBarTexture(TEXTURE)
 -- extra parens: the getter returns path AND label, only the path is wanted here
-PlayerFrame.ExtraManaBar:SetStatusBarTexture((UnitFramesImproved_GetStatusBarTexture()))
+PlayerFrame.ExtraManaBar:SetStatusBarTexture((UnitFrames_GetStatusBarTexture()))
 PlayerFrame.ExtraManaBar:SetStatusBarColor(ManaBarColor[0].r, ManaBarColor[0].g, ManaBarColor[0].b)
 PlayerFrame.ExtraManaBar:SetBackdrop(BACKDROP)
 PlayerFrame.ExtraManaBar:SetBackdropColor(0, 0, 0)
@@ -63,8 +63,8 @@ local OnUpdate = function()
     --PlayerFrame.ExtraManaBar.Text:SetText(true_format(v))
 	--PlayerFrame.ExtraManaBar.Text:SetText(v)
 
-	if UnitFramesImprovedConfig and ufi_FormatStatusText then
-		emtext:SetText(ufi_FormatStatusText(v, max, UnitFramesImprovedConfig.PowerFormat or 1))
+	if UnitFramesConfig and uf_FormatStatusText then
+		emtext:SetText(uf_FormatStatusText(v, max, UnitFramesConfig.PowerFormat or 1))
 	end
 end
 
@@ -73,21 +73,21 @@ function ExtraManaStyle()
         PlayerFrame.ExtraManaBar:Show()
 		UfiExtraManaText:Show()
 
-		if (GetCVar("ufiDarkMode") == "1") then
+		if (GetCVar("ufDarkMode") == "1") then
 			modSkinColor(PlayerFrame.ExtraManaBar, .3, .3, .3)
 		else 
 			modSkinColor(PlayerFrame.ExtraManaBar, 1, 1, 1)
 		end
-		--if (GetCVar("ufiNameOutline") == "1") then
-		if UnitFramesImprovedConfig.NameOutline == 1 then
-			emtext:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.MPFontSize or 10, 'OUTLINE') --added
+		--if (GetCVar("ufNameOutline") == "1") then
+		if UnitFramesConfig.NameOutline == 1 then
+			emtext:SetFont(STANDARD_TEXT_FONT, UnitFramesConfig.MPFontSize or 10, 'OUTLINE') --added
 		else
-			emtext:SetFont(STANDARD_TEXT_FONT, UnitFramesImprovedConfig.MPFontSize or 10) --added
+			emtext:SetFont(STANDARD_TEXT_FONT, UnitFramesConfig.MPFontSize or 10) --added
 		end
 
-		if (GetCVar("ufiCompactMode") == "1") then
+		if (GetCVar("ufCompactMode") == "1") then
 			--PlayerFrameTexture:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame");
-			--PlayerFrameTexture:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\darkUI-TargetingFrame");
+			--PlayerFrameTexture:SetTexture("Interface\\Addons\\EquadisUnitFrames\\Textures\\darkUI-TargetingFrame");
 			--PlayerFrameTexture:SetTexture("");
 			PlayerFrame.ExtraManaBar:SetPoint('TOP', PlayerFrame, 'BOTTOM', 50, 47)
 		else 
@@ -97,17 +97,17 @@ function ExtraManaStyle()
         PlayerFrame.ExtraManaBar:Hide()
 		UfiExtraManaText:Hide()
         f.loaded = true
-		UnitFramesImproved_ApplyPlayerTexture();
+		UnitFrames_ApplyPlayerTexture();
     end
 end
 
 function ExtraManaInitialize()
-	--[[if (GetCVar("ufiCompactMode") == "1") then
+	--[[if (GetCVar("ufCompactMode") == "1") then
 		--PlayerFrame.ExtraManaBar:SetPoint('TOP', PlayerFrame, 'BOTTOM', 50, 47)
 		-- CHANGE
 		--PlayerFrameManaBar:SetPoint("TOPLEFT",106,-42);
-		if (GetCVar("ufiDarkMode") == "1") then
-			PlayerFrameTexture:SetTexture("Interface\\Addons\\UnitFramesImproved_Vanilla\\Textures\\darkUI-TargetingFrame");
+		if (GetCVar("ufDarkMode") == "1") then
+			PlayerFrameTexture:SetTexture("Interface\\Addons\\EquadisUnitFrames\\Textures\\darkUI-TargetingFrame");
 		else
 			PlayerFrameTexture:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame");
 		end

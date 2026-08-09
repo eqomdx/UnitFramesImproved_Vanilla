@@ -66,10 +66,10 @@ function MobHealth3:OnInitialize()
 	-- If the user is saving data, then load it into the cache
 	if MobHealth3DB and MobHealth3Config.saveData then
 		MH3Cache = MobHealth3DB
-		DEFAULT_CHAT_FRAME:AddMessage( fontLightBlue.."<UFI> "..fontLightGreen..'MobHealth3 Loaded. -' .. fontWhite .. ' Saving mob health between sessions =' .. fontGreen..' ON ' .. fontWhite .. 'Type '..fontOrange.. '/mh3 ' ..fontLightGreen.. 'for options.' );
+		DEFAULT_CHAT_FRAME:AddMessage( fontLightBlue.."<UnitFrames> "..fontLightGreen..'MobHealth3 Loaded. -' .. fontWhite .. ' Saving mob health between sessions =' .. fontGreen..' ON ' .. fontWhite .. 'Type '..fontOrange.. '/mh3 ' ..fontLightGreen.. 'for options.' );
 	else 
 		--DEFAULT_CHAT_FRAME:AddMessage("<MH3> TESTING OFF");
-		DEFAULT_CHAT_FRAME:AddMessage( fontLightBlue.."<UFI> "..fontLightGreen..'MobHealth3 Loaded. -' .. fontWhite .. ' Saving mob health between sessions =' .. fontRed..' OFF ' .. fontWhite .. 'Type '..fontOrange.. '/mh3 ' ..fontLightGreen.. 'for options.' );
+		DEFAULT_CHAT_FRAME:AddMessage( fontLightBlue.."<UnitFrames> "..fontLightGreen..'MobHealth3 Loaded. -' .. fontWhite .. ' Saving mob health between sessions =' .. fontRed..' OFF ' .. fontWhite .. 'Type '..fontOrange.. '/mh3 ' ..fontLightGreen.. 'for options.' );
 	end
 	
 	
@@ -148,9 +148,9 @@ end
 function MobHealth3:ADDON_LOADED()
 	if arg1==ADDON_NAME then
 		if MobHealth3Config.saveData == true then
-			DEFAULT_CHAT_FRAME:AddMessage( fontLightBlue.."<UFI> "..fontLightGreen..'MobHealth3 Loaded. -' .. fontWhite .. ' Saving mob health between sessions =' .. fontGreen..' ON ' .. fontWhite .. 'Type '..fontOrange.. '/mh3 ' ..fontLightGreen.. 'for options.' );
+			DEFAULT_CHAT_FRAME:AddMessage( fontLightBlue.."<UnitFrames> "..fontLightGreen..'MobHealth3 Loaded. -' .. fontWhite .. ' Saving mob health between sessions =' .. fontGreen..' ON ' .. fontWhite .. 'Type '..fontOrange.. '/mh3 ' ..fontLightGreen.. 'for options.' );
 		else
-			DEFAULT_CHAT_FRAME:AddMessage( fontLightBlue.."<UFI> "..fontLightGreen..'MobHealth3 Loaded. -' .. fontWhite .. ' Saving mob health between sessions =' .. fontRed..' OFF ' .. fontWhite .. 'Type '..fontOrange.. '/mh3 ' ..fontLightGreen.. 'for options.' );
+			DEFAULT_CHAT_FRAME:AddMessage( fontLightBlue.."<UnitFrames> "..fontLightGreen..'MobHealth3 Loaded. -' .. fontWhite .. ' Saving mob health between sessions =' .. fontRed..' OFF ' .. fontWhite .. 'Type '..fontOrange.. '/mh3 ' ..fontLightGreen.. 'for options.' );
 		end
 	end
 end --]]
@@ -391,4 +391,4 @@ function MobHealth3:GetUnitHealth(unit, current, max, name, level)
 
 	-- If not maxHP or we're dealing with an invalid target
 	return current, max, false;
-end
+end

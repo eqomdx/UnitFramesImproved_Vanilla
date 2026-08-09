@@ -72,7 +72,7 @@
         for i = 1, 8 do
             local section = sections[i]
             local x = self:CreateTexture(nil, 'OVERLAY', nil, 1)
-            x:SetTexture('Interface\\AddOns\\UnitFramesImproved_Vanilla\\skin\\texture\\border-'..section..'.tga')
+            x:SetTexture('Interface\\AddOns\\UnitFrames\\skin\\texture\\border-'..section..'.tga')
             t[sections[i]] = x
         end
 

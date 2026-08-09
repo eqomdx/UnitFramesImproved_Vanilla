@@ -1,4 +1,4 @@
---if UnitFramesImprovedConfig.extraThreat == 1 then return end
+--if UnitFramesConfig.extraThreat == 1 then return end
 
 --DoSomething = klhtm.onupdate()
 --DoSomething();
@@ -8,7 +8,7 @@ local _mod = klhtm
 local _me = { }
 _mod.guiraid = me
 
-local TEXTURE       = [[Interface\AddOns\UnitFramesImproved_Vanilla\Textures\sb.tga]]
+local TEXTURE       = [[Interface\AddOns\EquadisUnitFrames\Textures\sb.tga]]
 local BACKDROP      = {bgFile = [[Interface\Tooltips\UI-Tooltip-Background]],}
 
 ------------------------
@@ -22,7 +22,7 @@ local _threatPercent
 local data, playerCount, threat100 = KLHTM_GetRaidData();
 
 if(playerCount) then
-	ufi_chattext(playerCount)
+	uf_chattext(playerCount)
 end
 
 if(_userThreat and threat100) then
@@ -30,7 +30,7 @@ if(_userThreat and threat100) then
 end
 
 if(_threatPercent) then
-	ufi_chattext(_threatPercent)
+	uf_chattext(_threatPercent)
 end
 --]]
 -----------------------
@@ -100,4 +100,4 @@ f:RegisterEvent'VARIABLES_LOADED'
 f:SetScript('OnUpdate', OnUpdate)
 f:SetScript('OnEvent', OnEvent)
 
---]]
+--]]

@@ -1,4 +1,4 @@
---This addition is SHIRSIG's retarget addon merged with UFI.
+--This addition is SHIRSIG's retarget addon merged with UnitFrames.
 
 local function feigning()
 	local i, buff = 1, nil

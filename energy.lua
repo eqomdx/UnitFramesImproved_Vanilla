@@ -1,32 +1,91 @@
     -- Thanks to Obble/modui
 
-    local _, class = UnitClass('player')
-    if not (class == 'ROGUE' or class == 'DRUID') then return end
-
-
-    local lastEnergyValue       = 0     -- The energy value after the last regen pulse.
-    local currentEnergyValue    = 0     -- The current energy value at the time of the current regen pulse.
+    local lastPowerValue        = 0     -- The power value after the last regen pulse.
+    local currentPowerValue     = 0     -- The current power value at the time of the current regen pulse.
     local preLastPulseTime      = 2.0   -- Time of the second to last regen pulse.
     local lastPulseTime         = 2.0   -- Time of the last regen pulse.
     local pulseTotal            = 0     -- Total time of all regen pulse gaps > 2.0.
     local pulseCount            = 0     -- Total number of regen pulses > 2.0.
-    local syncNextUpdate        = false -- True if a regen pulse just ocurred and energy value will sync next frame.
+    local syncNextUpdate        = false -- True if a regen pulse just ocurred and power value will sync next frame.
 
-    local energy = CreateFrame('Statusbar', nil, PlayerFrameManaBar)
-    energy:SetWidth(PlayerFrameManaBar:GetWidth())
-    energy:SetAllPoints(PlayerFrameManaBar)
-    energy:Hide()
+    -- Energy ticks are timed off the 20 point regen pulse above. Mana has no
+    -- such marker, so the sweep is restarted from what the last change looked
+    -- like: spending restarts the five second rule, and a gain large enough to
+    -- stand out from the mp5/spirit trickle is a real tick. Heuristic taken
+    -- from ShaguTweaks' unitframe-energytick.
+    local mode                          -- 'ENERGY', 'MANA', or nil for rage/focus
+    local manaStart                     -- GetTime() the running sweep began
+    local manaPeriod                    -- length of the running sweep, 2 or 5
+    local manaRestart                   -- sweep length requested by the last event
+    local manaTrickle                   -- largest gain seen that was not a tick
 
-    local spark = energy:CreateTexture(nil, 'OVERLAY')
+    local ticker = CreateFrame('Statusbar', nil, PlayerFrameManaBar)
+    ticker:SetWidth(PlayerFrameManaBar:GetWidth())
+    ticker:SetAllPoints(PlayerFrameManaBar)
+    ticker:Hide()
+
+    local spark = ticker:CreateTexture(nil, 'OVERLAY')
     spark:SetTexture[[Interface\CastingBar\UI-CastingBar-Spark]]
     spark:SetWidth(32) spark:SetHeight(32)
     spark:SetBlendMode('ADD')
     spark:SetAlpha(.4)
+    spark:SetPoint('CENTER', ticker, 'LEFT', 0, 0)
 
-    local energy_OnUpdate = function()
+    -- The ticker can be switched off in /equf. Saved variables are not loaded
+    -- yet when this file runs, so the check has to happen per event.
+    local function ticker_enabled()
+        return not (UnitFramesConfig and UnitFramesConfig.ResourceTicker == 0)
+    end
+
+    -- Picks the mode from the player's current power and shows the ticker if
+    -- the option allows it. Global so the options checkbox applies without a
+    -- reload.
+    function UnitFrames_UpdateResourceTicker()
+        local power = UnitPowerType'player'
+        if power == 3 then
+            mode = 'ENERGY'
+        elseif power == 0 then
+            mode = 'MANA'
+        else
+            mode = nil                  -- rage and focus do not tick
+        end
+
+        if mode and ticker_enabled() then
+            if mode == 'ENERGY' then
+                spark:Show()            -- mana mode may have parked it
+            end
+            ticker:Show()
+        else
+            ticker:Hide()
+        end
+    end
+
+    local ticker_OnUpdate = function()
+        if (mode == 'MANA') then
+            if (manaRestart) then
+                manaStart, manaPeriod = GetTime(), manaRestart
+                manaRestart = nil
+            end
+
+            if (not manaStart) then
+                -- nothing observed yet, so there is no honest position to draw
+                spark:Hide()
+                return
+            end
+            spark:Show()
+
+            local elapsed = GetTime() - manaStart
+            if (elapsed > manaPeriod) then
+                -- ticks keep coming whether or not mana changed, so roll over
+                manaStart, manaPeriod, elapsed = GetTime(), 2, 0
+            end
+            spark:SetPoint('CENTER', ticker, 'LEFT', (ticker:GetWidth() * (elapsed / manaPeriod)), 0)
+            return
+        end
+
         if (syncNextUpdate) then
             local v = mod((GetTime() - lastPulseTime), 2.0)
-            spark:SetPoint('CENTER', energy, 'LEFT', (energy:GetWidth() * (v / 2.0)), 0)
+            spark:SetPoint('CENTER', ticker, 'LEFT', (ticker:GetWidth() * (v / 2.0)), 0)
 
             local nextPulseTotalAddition = (lastPulseTime - preLastPulseTime)
             if ((nextPulseTotalAddition > 2.0) and (nextPulseTotalAddition < 2.5)) then
@@ -45,13 +104,13 @@
         else
             if (pulseCount == 0) then
                 local v = mod((GetTime() - lastPulseTime), 2.0)
-                spark:SetPoint('CENTER', energy, 'LEFT', (energy:GetWidth() * (v / 2.0)), 0)
+                spark:SetPoint('CENTER', ticker, 'LEFT', (ticker:GetWidth() * (v / 2.0)), 0)
             else
                 local v = mod((GetTime() - lastPulseTime), (pulseTotal / pulseCount))
-                spark:SetPoint('CENTER', energy, 'LEFT', (energy:GetWidth() * (v / (pulseTotal / pulseCount))), 0)
+                spark:SetPoint('CENTER', ticker, 'LEFT', (ticker:GetWidth() * (v / (pulseTotal / pulseCount))), 0)
 
                 if ((GetTime() - lastPulseTime) > 120) then
-                    energy:Hide()
+                    ticker:Hide()
                 end
 
                 -- -- TEST BLOCK ---------------------------
@@ -64,34 +123,52 @@
         end
     end
 
-    energy:SetScript('OnEvent', function()
+    ticker:SetScript('OnEvent', function()
         if event == 'PLAYER_REGEN_DISABLED' then
             spark:SetAlpha(1)
         elseif event == 'PLAYER_REGEN_ENABLED' then
             spark:SetAlpha(.4)
-        elseif event == 'PLAYER_AURAS_CHANGED' then
-            local power  = UnitPowerType'player'
-            if power == 3 then
-                energy:Show()
-            else
-                energy:Hide()
-            end
+        elseif event == 'PLAYER_AURAS_CHANGED' or event == 'UNIT_DISPLAYPOWER' or event == 'PLAYER_ENTERING_WORLD' then
+            UnitFrames_UpdateResourceTicker()
+            -- shifting form swaps what UnitMana reports, so the next change
+            -- must not be read as a pulse
+            lastPowerValue = UnitMana('player')
         else
             if arg1 == 'player' then
-                currentEnergyValue = UnitMana('player')
-                if  currentEnergyValue == lastEnergyValue + 20 then
-                    preLastPulseTime = lastPulseTime
-                    lastPulseTime = GetTime()
-                    syncNextUpdate = true
-                    energy:Show()
+                currentPowerValue = UnitMana('player')
+                if mode == 'ENERGY' then
+                    if  currentPowerValue == lastPowerValue + 20 then
+                        preLastPulseTime = lastPulseTime
+                        lastPulseTime = GetTime()
+                        syncNextUpdate = true
+                        if ticker_enabled() then
+                            ticker:Show()
+                        end
+                    end
+                elseif mode == 'MANA' then
+                    local diff = currentPowerValue - lastPowerValue
+                    if diff < 0 then
+                        manaRestart = 5
+                    elseif diff > 0 then
+                        -- gains during the five second rule are the trickle, not
+                        -- a tick; remember the biggest so real ticks stand out
+                        if manaPeriod ~= 5 and diff > (manaTrickle and manaTrickle * 1.2 or 5) then
+                            manaRestart = 2
+                        else
+                            manaTrickle = diff
+                        end
+                    end
                 end
-                lastEnergyValue = currentEnergyValue
+                lastPowerValue = currentPowerValue
             end
         end
     end)
 
-    energy:SetScript('OnUpdate', energy_OnUpdate)
-    energy:RegisterEvent'PLAYER_AURAS_CHANGED'
-    energy:RegisterEvent'PLAYER_REGEN_DISABLED'
-    energy:RegisterEvent'PLAYER_REGEN_ENABLED'
-    energy:RegisterEvent'UNIT_ENERGY'
+    ticker:SetScript('OnUpdate', ticker_OnUpdate)
+    ticker:RegisterEvent'PLAYER_AURAS_CHANGED'
+    ticker:RegisterEvent'PLAYER_ENTERING_WORLD'
+    ticker:RegisterEvent'PLAYER_REGEN_DISABLED'
+    ticker:RegisterEvent'PLAYER_REGEN_ENABLED'
+    ticker:RegisterEvent'UNIT_DISPLAYPOWER'
+    ticker:RegisterEvent'UNIT_ENERGY'
+    ticker:RegisterEvent'UNIT_MANA'

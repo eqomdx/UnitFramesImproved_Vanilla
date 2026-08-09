@@ -153,9 +153,9 @@ function MH3Blizz:OnEnable()
     self:RegisterEvent("UNIT_MANA")
     self:RegisterEvent("PLAYER_TARGET_CHANGED")
 
-    -- Apply the configured UFI font sizes to the target texts
-    if UnitFramesImproved_UpdateStatusFonts and not ufi_modui then
-        UnitFramesImproved_UpdateStatusFonts()
+    -- Apply the configured UnitFrames font sizes to the target texts
+    if UnitFrames_UpdateStatusFonts and not uf_modui then
+        UnitFrames_UpdateStatusFonts()
     end
 end
 
@@ -184,34 +184,34 @@ end
 
 function MH3Blizz_Update_TextPos()
 	if not (MH3BlizzConfig and htext) then return end
-	-- UFI health/power text offsets, X mirrored on the target frame (like the name sliders)
-	local ufiX, ufiY, ufiPX, ufiPY = 0, 0, 0, 0
-	if UnitFramesImprovedConfig then
-		ufiX = UnitFramesImprovedConfig.HealthTextX or 0
-		ufiY = UnitFramesImprovedConfig.HealthTextY or 0
-		ufiPX = UnitFramesImprovedConfig.PowerTextX or 0
-		ufiPY = UnitFramesImprovedConfig.PowerTextY or 0
+	-- UnitFrames health/power text offsets, X mirrored on the target frame (like the name sliders)
+	local ufX, ufY, ufPX, ufPY = 0, 0, 0, 0
+	if UnitFramesConfig then
+		ufX = UnitFramesConfig.HealthTextX or 0
+		ufY = UnitFramesConfig.HealthTextY or 0
+		ufPX = UnitFramesConfig.PowerTextX or 0
+		ufPY = UnitFramesConfig.PowerTextY or 0
 	end
 	-- Anchored to the target's own bars, mirroring the player texts (see
-	-- UnitFramesImproved_UpdateHealthTextPos), so both frames stay aligned
+	-- UnitFrames_UpdateHealthTextPos), so both frames stay aligned
 	htext:ClearAllPoints()
-	htext:SetPoint("CENTER", TargetFrameHealthBar, "CENTER", (MH3BlizzConfig.healthX or 0) - ufiX, (MH3BlizzConfig.healthY or 0) + ufiY)
+	htext:SetPoint("CENTER", TargetFrameHealthBar, "CENTER", (MH3BlizzConfig.healthX or 0) - ufX, (MH3BlizzConfig.healthY or 0) + ufY)
 	ptext:ClearAllPoints()
-	ptext:SetPoint("CENTER", TargetFrameManaBar, "CENTER", (MH3BlizzConfig.powerX or 0) - ufiPX, (MH3BlizzConfig.powerY or 0) + ufiPY)
+	ptext:SetPoint("CENTER", TargetFrameManaBar, "CENTER", (MH3BlizzConfig.powerX or 0) - ufPX, (MH3BlizzConfig.powerY or 0) + ufPY)
 end
 
 function MH3Blizz:HealthUpdate()
     local cur, max = MobHealth3:GetUnitHealth("target", UnitHealth("target"), UnitHealthMax("target"))
 
-    -- UFI format override (1 = value/max, 2 = value, 3 = percent, 4 = value (percent))
-    if UnitFramesImprovedConfig and UnitFramesImprovedConfig.HealthFormat and ufi_FormatStatusText then
-        if UnitFramesImprovedConfig.HealthFormat == 5 then
+    -- UnitFrames format override (1 = value/max, 2 = value, 3 = percent, 4 = value (percent))
+    if UnitFramesConfig and UnitFramesConfig.HealthFormat and uf_FormatStatusText then
+        if UnitFramesConfig.HealthFormat == 5 then
             htext:SetText("")
         elseif max == 100 then
             -- MobHealth only knows a percentage for this unit
             htext:SetText(cur.."%")
         else
-            htext:SetText(ufi_FormatStatusText(math.floor(cur), max, UnitFramesImprovedConfig.HealthFormat))
+            htext:SetText(uf_FormatStatusText(math.floor(cur), max, UnitFramesConfig.HealthFormat))
         end
         return
     end
@@ -244,9 +244,9 @@ function MH3Blizz:PowerUpdate()
     -- No power? No text!
     if max == 0 then ptext:SetText(); return; end
 
-    -- UFI format override (1 = value/max, 2 = value, 3 = percent, 4 = value (percent))
-    if UnitFramesImprovedConfig and UnitFramesImprovedConfig.PowerFormat and ufi_FormatStatusText then
-        ptext:SetText(ufi_FormatStatusText(cur, max, UnitFramesImprovedConfig.PowerFormat))
+    -- UnitFrames format override (1 = value/max, 2 = value, 3 = percent, 4 = value (percent))
+    if UnitFramesConfig and UnitFramesConfig.PowerFormat and uf_FormatStatusText then
+        ptext:SetText(uf_FormatStatusText(cur, max, UnitFramesConfig.PowerFormat))
         return
     end
 
@@ -275,7 +275,7 @@ local f = CreateFrame'Frame'
 	f:RegisterEvent'ADDON_LOADED'
     f:SetScript('OnEvent', function()
 
-		if arg1 == "UnitFramesImproved_Vanilla" then
+		if arg1 == "UnitFrames" then
 			MH3Blizz_Update_TextPos();
 		end
 
